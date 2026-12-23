@@ -9,7 +9,7 @@
     <!-- Google Fonts: Inter & JetBrains Mono -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@600;700&family=Be+Vietnam+Pro:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
     <!-- Font Awesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <script>
@@ -18,22 +18,22 @@
             theme: {
                 extend: {
                     fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
-                        mono: ['JetBrains Mono', 'monospace'],
+                        sans: ['Be Vietnam Pro', 'sans-serif'],
+                        mono: ['Consolas', 'Cascadia Code', 'Menlo', 'Monaco', 'monospace'],
                     },
                     colors: {
                         night: {
-                            bg: '#13161c',       // Nền chính xám than trầm
-                            card: '#1b1f27',     // Nền thẻ
-                            elevated: '#232833', // Nền nổi / hover
-                            border: '#2d3340',   // Viền dịu
-                            text: '#e2e8f0',     // Chữ chính trắng ngà
-                            muted: '#94a3b8',    // Chữ phụ
-                            accent: '#38bdf8',   // Xanh dương dịu (Sky 400)
-                            amber: '#fbbf24',    // Vàng ấm (Amber 400) cho Flag
-                            emerald: '#34d399',  // Xanh ngọc dịu cho Đúng
-                            rose: '#f87171',     // Đỏ san hô dịu cho Sai
-                            purple: '#c084fc',   // Tím dịu cho Bộ Word
+                            bg: '#171b1b',       // Nền xanh than dịu
+                            card: '#202827',     // Nền thẻ
+                            elevated: '#293431', // Nền nổi / hover
+                            border: '#3a4941',   // Viền sage
+                            text: '#e8e8dc',     // Chữ kem dịu
+                            muted: '#a6b2a7',    // Chữ phụ
+                            accent: '#a7c9ae',   // Sage
+                            amber: '#d9b98c',    // Caramel
+                            emerald: '#a7c9ae',  // Sage
+                            rose: '#d98f9a',     // Dusty rose
+                            purple: '#c2add0',   // Lavender muted
                         }
                     }
                 }
@@ -42,15 +42,47 @@
     </script>
     <style>
         ::-webkit-scrollbar { width: 8px; height: 8px; }
-        ::-webkit-scrollbar-track { background: #13161c; }
-        ::-webkit-scrollbar-thumb { background: #2d3340; border-radius: 4px; }
+        ::-webkit-scrollbar-track { background: #171b1b; }
+        ::-webkit-scrollbar-thumb { background: #3a4941; border-radius: 4px; }
         ::-webkit-scrollbar-thumb:hover { background: #3e4656; }
         body {
-            background-color: #13161c;
-            color: #e2e8f0;
+            background-color: #171b1b;
+            background-image: radial-gradient(#34433b 1px, transparent 1px);
+            background-size: 25px 25px;
+            color: #e8e8dc;
             -webkit-font-smoothing: antialiased;
         }
-        pre code { font-family: 'JetBrains Mono', monospace; }
+        h1, h2, h3, .font-bold, .font-semibold { font-family: 'Quicksand', 'Be Vietnam Pro', sans-serif; }
+        pre, pre code, #q-fill-input, #exp-trace {
+            font-family: Consolas, 'Cascadia Code', Menlo, Monaco, monospace;
+        }
+        pre code { font-size: inherit; font-weight: 400; }
+        #q-code { line-height: 1.6; tab-size: 4; }
+        .sticker-card, main section > .rounded-2xl, main section > div.rounded-2xl {
+            border-radius: 22px !important;
+            border: 1px solid #46584b !important;
+            box-shadow: 0 4px 0 #111715;
+        }
+        .sticker-card:hover, main section > div.rounded-2xl:hover { transform: translateY(-1px); }
+        button { transition: transform .16s ease, box-shadow .16s ease, background-color .16s ease; }
+        button:active { transform: translateY(2px); }
+        .btn-pill {
+            border-radius: 9999px;
+            box-shadow: 0 4px 0 #8c5962;
+        }
+        .btn-pill:active { box-shadow: 0 1px 0 #8c5962; }
+        header.sticky {
+            background: rgba(32,40,39,.96) !important;
+            border-bottom: 1px solid #46584b !important;
+        }
+        header.sticky:before {
+            content: ''; display: block; height: 5px; width: 100%;
+            background: repeating-linear-gradient(-45deg,#b97883 0 8px,#e5d9c8 8px 16px,#78947d 16px 24px);
+        }
+        .ticket-divider { border-top: 2px dashed #9c8062; }
+        input, select, textarea { color-scheme: dark; }
+        ::selection { background: #78947d; color: #171b1b; }
+
         .fade-in { animation: fadeIn 0.22s ease-out forwards; }
         @keyframes fadeIn {
             from { opacity: 0; transform: translateY(5px); }
@@ -72,21 +104,14 @@
                         IT3210 Lab
                         <span class="hidden md:inline-block text-xs font-normal px-2 py-0.5 rounded-full bg-night-elevated text-night-muted border border-night-border">Studocu + Word Bank</span>
                     </h1>
-                    <p class="text-[11px] text-night-muted hidden sm:block">Chế độ học đêm dịu mắt • Phân tách 2 bộ nguồn chuẩn</p>
+                    <p class="text-[11px] text-night-muted hidden sm:block">Góc ôn tập dịu mắt • Hai bộ nguồn được phân tách rõ ràng</p>
                 </div>
             </div>
 
-            <!-- Live Timer & Quick Actions during Quiz -->
+            <!-- Quiz quick action -->
             <div id="header-quiz-controls" class="hidden items-center gap-2 sm:gap-4">
-                <div class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-night-bg border border-night-border font-mono text-xs sm:text-sm">
-                    <i class="fa-regular fa-clock text-night-accent"></i>
-                    <span id="total-timer" class="text-night-text font-medium">00:00</span>
-                    <span class="text-night-border">|</span>
-                    <span class="text-xs text-night-muted">Câu này: <span id="question-timer" class="text-amber-300 font-semibold">0s</span></span>
-                </div>
-                <button onclick="app.confirmSubmit()" class="px-3.5 py-2 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-500/40 text-xs sm:text-sm font-semibold transition flex items-center gap-2">
-                    <i class="fa-solid fa-flag-checkered"></i>
-                    <span>Nộp bài</span>
+                <button onclick="app.confirmSubmit()" class="btn-pill px-4 py-2 bg-[#d98f9a] text-[#271c27] text-xs sm:text-sm font-bold flex items-center gap-2">
+                    <i class="fa-solid fa-flag-checkered"></i><span>Nộp bài</span>
                 </button>
             </div>
 
@@ -460,26 +485,21 @@
         <!-- ==================== VIEW 3: SUMMARY & BOTTLENECK ANALYTICS ==================== -->
         <section id="view-summary" class="hidden fade-in max-w-5xl mx-auto space-y-6">
             <!-- Top KPI Cards -->
-            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-                <div class="p-5 rounded-2xl bg-night-card border border-night-border">
+            <div class="grid grid-cols-2 lg:grid-cols-3 gap-4">
+                <div class="p-5 rounded-2xl bg-night-card border border-night-border sticker-card">
                     <div class="text-xs text-night-muted uppercase tracking-wider mb-1">Điểm số / Chính xác</div>
                     <div class="text-2xl sm:text-3xl font-bold text-night-emerald font-mono" id="sum-score">0/0</div>
                     <div class="text-xs text-night-muted mt-1" id="sum-accuracy">Tỷ lệ đúng: 0%</div>
                 </div>
-                <div class="p-5 rounded-2xl bg-night-card border border-night-border">
-                    <div class="text-xs text-night-muted uppercase tracking-wider mb-1">Tổng thời gian</div>
-                    <div class="text-2xl sm:text-3xl font-bold text-night-text font-mono" id="sum-total-time">00:00</div>
-                    <div class="text-xs text-night-muted mt-1">Thời gian thực tế làm bài</div>
+                <div class="p-5 rounded-2xl bg-night-card border border-night-border sticker-card">
+                    <div class="text-xs text-night-muted uppercase tracking-wider mb-1">Câu cần ôn lại</div>
+                    <div class="text-2xl sm:text-3xl font-bold text-night-rose font-mono" id="sum-wrong-count-kpi">0</div>
+                    <div class="text-xs text-night-muted mt-1">Câu trả lời sai hoặc bỏ trống</div>
                 </div>
-                <div class="p-5 rounded-2xl bg-night-card border border-night-border">
-                    <div class="text-xs text-night-muted uppercase tracking-wider mb-1">Trung bình / Câu</div>
-                    <div class="text-2xl sm:text-3xl font-bold text-night-accent font-mono" id="sum-avg-time">0.0s</div>
-                    <div class="text-xs text-night-muted mt-1">Tốc độ xử lý trung bình</div>
-                </div>
-                <div class="p-5 rounded-2xl bg-night-card border border-night-border">
-                    <div class="text-xs text-night-muted uppercase tracking-wider mb-1">Chuyên đề chậm nhất</div>
-                    <div class="text-base sm:text-lg font-bold text-night-amber truncate mt-1" id="sum-slowest-tag">—</div>
-                    <div class="text-xs text-night-muted mt-1" id="sum-slowest-tag-time">0.0s / câu</div>
+                <div class="p-5 rounded-2xl bg-night-card border border-night-border sticker-card col-span-2 lg:col-span-1">
+                    <div class="text-xs text-night-muted uppercase tracking-wider mb-1">Tiến độ hoàn thành</div>
+                    <div class="text-2xl sm:text-3xl font-bold text-night-accent font-mono" id="sum-completion">100%</div>
+                    <div class="text-xs text-night-muted mt-1">Dựa trên số câu đã trả lời</div>
                 </div>
             </div>
 
@@ -511,9 +531,9 @@
                     <div>
                         <h3 class="font-bold text-base text-night-text flex items-center gap-2">
                             <i class="fa-solid fa-chart-bar text-night-accent"></i>
-                            Phân tích hiệu suất & tốc độ theo Tag
+                            Độ chính xác theo chuyên đề
                         </h3>
-                        <p class="text-xs text-night-muted mt-0.5">Phát hiện nhóm kiến thức nào khiến bạn mất nhiều thời gian hoặc hay sai nhất</p>
+                        <p class="text-xs text-night-muted mt-0.5">Nhận diện những nhóm kiến thức cần củng cố thêm</p>
                     </div>
                     <div id="tag-analytics-list" class="space-y-3.5"></div>
                 </div>
@@ -521,10 +541,10 @@
                 <div class="lg:col-span-5 p-6 rounded-2xl bg-night-card border border-night-border space-y-4">
                     <div>
                         <h3 class="font-bold text-base text-night-text flex items-center gap-2">
-                            <i class="fa-solid fa-hourglass-half text-night-amber"></i>
-                            Top câu hỏi "mắc kẹt" lâu nhất
+                            <i class="fa-solid fa-book-open text-night-amber"></i>
+                            Câu cần xem lại
                         </h3>
-                        <p class="text-xs text-night-muted mt-0.5">Bấm vào từng câu để mở xem lại ngay lời giải chi tiết</p>
+                        <p class="text-xs text-night-muted mt-0.5">Chọn một câu để mở lời giải chi tiết</p>
                     </div>
                     <div id="slowest-questions-list" class="space-y-2.5"></div>
                 </div>
@@ -1708,7 +1728,7 @@
 
         /**
          * =========================================================================
-         * 3. ENGINE ỨNG DỤNG: LỌC 2 BỘ ĐỀ, ĐO THỜI GIAN TỪNG CÂU & PHÂN TÍCH
+         * 3. ENGINE ỨNG DỤNG: LỌC 2 BỘ ĐỀ & PHÂN TÍCH KẾT QUẢ
          * =========================================================================
          */
         const app = {
@@ -1732,10 +1752,6 @@
                 reviewOnly: false,
                 questions: [],
                 currentIndex: 0,
-                startTime: null,
-                totalElapsedSec: 0,
-                currentQuestionStartTime: null,
-                timerInterval: null
             },
 
             init() {
@@ -2024,8 +2040,7 @@
                             mappedCorrectIndex: -1,
                             selectedOption: null,
                             fillValue: "",
-                            checked: false,
-                            timeSpentSec: 0
+                            checked: false
                         };
                     }
                     const indexedOpts = q.options.map((text, idx) => ({ text, isCorrect: idx === q.correctIndex }));
@@ -2036,46 +2051,16 @@
                         mappedCorrectIndex: finalOpts.findIndex(o => o.isCorrect),
                         selectedOption: null,
                         fillValue: "",
-                        checked: false,
-                        timeSpentSec: 0
+                        checked: false
                     };
                 });
 
                 this.session.active = true;
                 this.session.reviewOnly = false;
                 this.session.currentIndex = 0;
-                this.session.startTime = Date.now();
-                this.session.totalElapsedSec = 0;
-                this.session.currentQuestionStartTime = Date.now();
-
                 this.switchView('view-quiz');
-                this.startTimerLoop();
                 this.renderPalette();
                 this.renderCurrentQuestion();
-            },
-
-            startTimerLoop() {
-                if (this.session.timerInterval) clearInterval(this.session.timerInterval);
-                this.session.timerInterval = setInterval(() => {
-                    if (!this.session.active || this.session.reviewOnly) return;
-                    const now = Date.now();
-                    const totalSec = Math.floor((now - this.session.startTime) / 1000);
-                    this.session.totalElapsedSec = totalSec;
-
-                    const currentQ = this.session.questions[this.session.currentIndex];
-                    const liveQSec = currentQ.timeSpentSec + Math.floor((now - this.session.currentQuestionStartTime) / 1000);
-
-                    document.getElementById('total-timer').textContent = this.formatMMSS(totalSec);
-                    document.getElementById('question-timer').textContent = `${liveQSec}s`;
-                }, 500);
-            },
-
-            recordCurrentQuestionTime() {
-                if (!this.session.active || this.session.reviewOnly || !this.session.currentQuestionStartTime) return;
-                const now = Date.now();
-                const deltaSec = (now - this.session.currentQuestionStartTime) / 1000;
-                this.session.questions[this.session.currentIndex].timeSpentSec += deltaSec;
-                this.session.currentQuestionStartTime = now;
             },
 
             switchView(viewId) {
@@ -2235,7 +2220,6 @@
                     expPanel.classList.add('hidden');
                 }
 
-                document.getElementById('question-timer').textContent = `${Math.round(q.timeSpentSec)}s`;
                 this.renderPalette();
             },
 
@@ -2263,7 +2247,6 @@
                     );
                     return;
                 }
-                this.recordCurrentQuestionTime();
                 q.checked = true;
                 this.syncQuestionResultToHistory(q);
                 this.renderCurrentQuestion();
@@ -2299,9 +2282,7 @@
 
             jumpToQuestion(index) {
                 if (index < 0 || index >= this.session.questions.length) return;
-                this.recordCurrentQuestionTime();
                 this.session.currentIndex = index;
-                this.session.currentQuestionStartTime = Date.now();
                 this.renderCurrentQuestion();
             },
 
@@ -2354,8 +2335,8 @@
                 }
                 const unanswered = this.session.questions.filter(q => !this.isQuestionAnswered(q)).length;
                 const msg = unanswered > 0
-                    ? `Bạn còn <strong>${unanswered}</strong> câu chưa chọn/nhập đáp án. Bạn có chắc muốn nộp bài để xem thống kê thời gian & lời giải chi tiết không?`
-                    : `Bạn đã hoàn thành tất cả câu hỏi! Nộp bài ngay để xem báo cáo phân tích tốc độ và lỗ hổng kiến thức?`;
+                    ? `Bạn còn <strong>${unanswered}</strong> câu chưa chọn/nhập đáp án. Bạn có chắc muốn nộp bài để xem kết quả & lời giải chi tiết không?`
+                    : `Bạn đã hoàn thành tất cả câu hỏi! Nộp bài ngay để xem báo cáo kết quả và các chuyên đề cần củng cố?`;
 
                 this.showModal("Xác nhận nộp bài", msg, [
                     { text: "Làm tiếp", primary: false, action: () => this.closeModal() },
@@ -2364,9 +2345,7 @@
             },
 
             submitQuiz() {
-                this.recordCurrentQuestionTime();
                 this.session.active = false;
-                if (this.session.timerInterval) clearInterval(this.session.timerInterval);
 
                 this.session.questions.forEach(q => {
                     q.checked = true;
@@ -2384,14 +2363,13 @@
                 const wrongCount = total - correctCount;
                 const accuracy = total ? Math.round((correctCount / total) * 100) : 0;
 
-                const totalTime = qs.reduce((acc, q) => acc + q.timeSpentSec, 0);
-                const avgTime = total ? (totalTime / total) : 0;
+                const answeredCount = qs.filter(q => this.isQuestionAnswered(q)).length;
 
                 document.getElementById('sum-score').textContent = `${correctCount}/${total}`;
                 document.getElementById('sum-accuracy').textContent = `Tỷ lệ chính xác: ${accuracy}%`;
-                document.getElementById('sum-total-time').textContent = this.formatMMSS(Math.round(totalTime));
-                document.getElementById('sum-avg-time').textContent = `${avgTime.toFixed(1)}s`;
                 document.getElementById('sum-wrong-count').textContent = wrongCount;
+                document.getElementById('sum-wrong-count-kpi').textContent = wrongCount;
+                document.getElementById('sum-completion').textContent = `${total ? Math.round(answeredCount / total * 100) : 0}%`;
 
                 const retryBtn = document.getElementById('btn-retry-wrong');
                 if (wrongCount === 0) {
@@ -2409,20 +2387,18 @@
                     compCard.classList.remove('hidden');
                     const stuOk = stuQs.filter(q => this.isQuestionAnswered(q) && this.isQuestionCorrect(q)).length;
                     const wordOk = wordQs.filter(q => this.isQuestionAnswered(q) && this.isQuestionCorrect(q)).length;
-                    const stuAvg = (stuQs.reduce((a, b) => a + b.timeSpentSec, 0) / stuQs.length).toFixed(1);
-                    const wordAvg = (wordQs.reduce((a, b) => a + b.timeSpentSec, 0) / wordQs.length).toFixed(1);
                     document.getElementById('deck-comparison-grid').innerHTML = `
                         <div class="p-3.5 rounded-xl bg-night-bg border border-sky-500/30 flex items-center justify-between">
                             <div>
                                 <div class="text-xs font-semibold text-sky-300">Bộ 1: Đề Studocu (${stuQs.length} câu)</div>
-                                <div class="text-xs text-night-muted mt-0.5">Đúng ${stuOk}/${stuQs.length} • TB ${stuAvg}s/câu</div>
+                                <div class="text-xs text-night-muted mt-0.5">Đúng ${stuOk}/${stuQs.length} câu</div>
                             </div>
                             <span class="font-mono font-bold text-lg text-sky-300">${Math.round((stuOk / stuQs.length) * 100)}%</span>
                         </div>
                         <div class="p-3.5 rounded-xl bg-night-bg border border-purple-500/30 flex items-center justify-between">
                             <div>
                                 <div class="text-xs font-semibold text-purple-300">Bộ 2: Tài liệu Word (${wordQs.length} câu)</div>
-                                <div class="text-xs text-night-muted mt-0.5">Đúng ${wordOk}/${wordQs.length} • TB ${wordAvg}s/câu</div>
+                                <div class="text-xs text-night-muted mt-0.5">Đúng ${wordOk}/${wordQs.length} câu</div>
                             </div>
                             <span class="font-mono font-bold text-lg text-purple-300">${Math.round((wordOk / wordQs.length) * 100)}%</span>
                         </div>
@@ -2433,66 +2409,47 @@
 
                 const tagMap = {};
                 qs.forEach(q => {
-                    if (!tagMap[q.tag]) tagMap[q.tag] = { tag: q.tag, count: 0, correct: 0, time: 0 };
+                    if (!tagMap[q.tag]) tagMap[q.tag] = { tag: q.tag, count: 0, correct: 0 };
                     tagMap[q.tag].count++;
                     if (this.isQuestionAnswered(q) && this.isQuestionCorrect(q)) tagMap[q.tag].correct++;
-                    tagMap[q.tag].time += q.timeSpentSec;
                 });
-
                 const tagStats = Object.values(tagMap).map(item => ({
-                    ...item,
-                    avgTime: item.time / item.count,
-                    acc: Math.round((item.correct / item.count) * 100)
-                })).sort((a, b) => b.avgTime - a.avgTime);
+                    ...item, acc: Math.round((item.correct / item.count) * 100)
+                })).sort((a, b) => a.acc - b.acc);
 
-                if (tagStats.length > 0) {
-                    document.getElementById('sum-slowest-tag').textContent = tagStats[0].tag;
-                    document.getElementById('sum-slowest-tag-time').textContent = `TB ${tagStats[0].avgTime.toFixed(1)}s / câu (${tagStats[0].acc}% đúng)`;
-                }
-
-                const maxTagAvg = Math.max(...tagStats.map(t => t.avgTime), 1);
                 document.getElementById('tag-analytics-list').innerHTML = tagStats.map(t => {
-                    const widthPct = Math.min(100, Math.round((t.avgTime / maxTagAvg) * 100));
-                    const barColor = t.acc < 60 ? 'bg-rose-400' : (t.avgTime > avgTime * 1.2 ? 'bg-amber-400' : 'bg-sky-400');
+                    const barColor = t.acc < 60 ? 'bg-rose-400' : (t.acc < 80 ? 'bg-amber-300' : 'bg-emerald-400');
                     return `
                         <div class="p-3.5 rounded-xl bg-night-bg border border-night-border space-y-2">
                             <div class="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
-                                <span class="font-medium text-night-text">${t.tag} <span class="text-night-muted">(${t.correct}/${t.count} đúng)</span></span>
-                                <div class="font-mono text-xs flex items-center gap-3">
-                                    <span class="${t.acc < 60 ? 'text-night-rose' : 'text-night-emerald'} font-semibold">${t.acc}%</span>
-                                    <span class="text-night-amber">TB: ${t.avgTime.toFixed(1)}s/câu</span>
-                                </div>
+                                <span class="font-medium text-night-text">${this.escapeHtml(t.tag)} <span class="text-night-muted">(${t.correct}/${t.count} đúng)</span></span>
+                                <span class="${t.acc < 60 ? 'text-night-rose' : 'text-night-emerald'} font-semibold">${t.acc}%</span>
                             </div>
                             <div class="w-full h-2 rounded-full bg-night-card overflow-hidden">
-                                <div class="h-full rounded-full ${barColor}" style="width: ${widthPct}%"></div>
+                                <div class="h-full rounded-full ${barColor}" style="width: ${t.acc}%"></div>
                             </div>
                         </div>
                     `;
                 }).join('');
 
-                const slowest = [...qs].sort((a, b) => b.timeSpentSec - a.timeSpentSec).slice(0, 5);
-                document.getElementById('slowest-questions-list').innerHTML = slowest.map(q => {
+                const needsReview = qs.filter(q => !this.isQuestionAnswered(q) || !this.isQuestionCorrect(q));
+                document.getElementById('slowest-questions-list').innerHTML = needsReview.length ? needsReview.map(q => {
                     const originalIdx = qs.findIndex(item => item.id === q.id);
-                    const isOk = this.isQuestionAnswered(q) && this.isQuestionCorrect(q);
                     return `
                         <div onclick="app.inspectQuestionFromSummary(${originalIdx})"
                             class="p-3 rounded-xl bg-night-bg hover:bg-night-elevated border border-night-border cursor-pointer transition flex items-center justify-between gap-3">
                             <div class="min-w-0">
                                 <div class="flex items-center gap-2 text-xs font-mono">
                                     <span class="text-night-accent font-semibold">Câu ${originalIdx + 1}</span>
-                                    <span class="text-night-muted">${q.id}</span>
-                                    <span class="${isOk ? 'text-night-emerald' : 'text-night-rose'}">
-                                        ${isOk ? '• Đúng' : '• Sai'}
-                                    </span>
+                                    <span class="text-night-muted">${this.escapeHtml(q.id)}</span>
+                                    <span class="text-night-rose">• Cần ôn</span>
                                 </div>
                                 <p class="text-xs text-night-text truncate mt-1">${this.escapeHtml(q.question)}</p>
                             </div>
-                            <span class="px-2.5 py-1 rounded-lg bg-amber-500/15 text-night-amber font-mono text-xs font-bold shrink-0">
-                                ${q.timeSpentSec.toFixed(1)}s
-                            </span>
+                            <i class="fa-solid fa-chevron-right text-night-muted"></i>
                         </div>
                     `;
-                }).join('');
+                }).join('') : '<p class="text-sm text-night-emerald">Tuyệt vời! Bạn đã trả lời đúng toàn bộ câu hỏi.</p>';
             },
 
             inspectQuestionFromSummary(index) {
@@ -2526,7 +2483,6 @@
                             { text: "Về màn hình Setup", primary: true, action: () => {
                                 this.closeModal();
                                 this.session.active = false;
-                                if (this.session.timerInterval) clearInterval(this.session.timerInterval);
                                 this.renderSetupTags();
                                 this.updateSetupStats();
                                 this.switchView('view-setup');
@@ -2555,12 +2511,6 @@
                         }}
                     ]
                 );
-            },
-
-            formatMMSS(totalSeconds) {
-                const mins = Math.floor(totalSeconds / 60);
-                const secs = totalSeconds % 60;
-                return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
             },
 
             escapeHtml(str) {
