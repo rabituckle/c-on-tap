@@ -1,0 +1,1945 @@
+<!DOCTYPE html>
+<html lang="vi" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IT3210 C Programming Lab - Luyện Thi Đêm Khuya</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        night: {
+                            bg: '#13161c',       // Nền chính xám than trầm
+                            card: '#1b1f27',     // Nền thẻ
+                            elevated: '#232833', // Nền nổi / hover
+                            border: '#2d3340',   // Viền dịu
+                            text: '#e2e8f0',     // Chữ chính trắng ngà
+                            muted: '#94a3b8',    // Chữ phụ
+                            accent: '#38bdf8',   // Xanh dương dịu (Sky 400)
+                            amber: '#fbbf24',    // Vàng ấm (Amber 400) cho Flag
+                            emerald: '#34d399',  // Xanh ngọc dịu cho Đúng
+                            rose: '#fb7185',     // Đỏ hồng dịu cho Sai
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Tùy chỉnh thanh cuộn cho Dark Mode ban đêm */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #13161c;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #2d3340;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #3e4656;
+        }
+        body {
+            background-color: #13161c;
+            color: #e2e8f0;
+            -webkit-font-smoothing: antialiased;
+        }
+        pre code {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        .fade-in {
+            animation: fadeIn 0.25s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-sky-500/20 selection:text-sky-300">
+
+    <!-- Header Navigation -->
+    <header class="sticky top-0 z-30 bg-night-card/90 backdrop-blur-md border-b border-night-border">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-3 cursor-pointer" onclick="app.goHome()">
+                <div class="w-9 h-9 rounded-xl bg-sky-500/15 border border-sky-500/30 flex items-center justify-center text-night-accent font-mono font-bold text-lg">
+                    C
+                </div>
+                <div>
+                    <h1 class="font-semibold text-base sm:text-lg tracking-tight text-night-text flex items-center gap-2">
+                        IT3210 Lab <span class="hidden sm:inline-block text-xs font-normal px-2 py-0.5 rounded-full bg-night-elevated text-night-muted border border-night-border">HUST • Kíp 3.2</span>
+                    </h1>
+                    <p class="text-xs text-night-muted hidden sm:block">Chế độ học đêm dịu mắt • 39 câu chuẩn hóa</p>
+                </div>
+            </div>
+
+            <!-- Live Timer & Quick Actions during Quiz -->
+            <div id="header-quiz-controls" class="hidden items-center gap-3 sm:gap-5">
+                <div class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-night-bg border border-night-border font-mono text-sm">
+                    <i class="fa-regular fa-clock text-night-accent"></i>
+                    <span id="total-timer" class="text-night-text font-medium">00:00</span>
+                    <span class="text-night-border">|</span>
+                    <span class="text-xs text-night-muted" title="Thời gian câu hiện tại">Câu này: <span id="question-timer" class="text-amber-300">0s</span></span>
+                </div>
+                <button onclick="app.confirmSubmit()" class="px-4 py-2 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-500/40 text-sm font-medium transition flex items-center gap-2">
+                    <i class="fa-solid fa-flag-checkered"></i>
+                    <span>Nộp bài</span>
+                </button>
+            </div>
+
+            <!-- Stats Badge on Setup Screen -->
+            <div id="header-setup-stats" class="flex items-center gap-3 text-xs sm:text-sm">
+                <div class="px-3 py-1.5 rounded-xl bg-night-bg border border-night-border flex items-center gap-2 text-night-muted">
+                    <i class="fa-solid fa-circle-xmark text-night-rose"></i>
+                    <span>Sai: <strong id="stat-wrong-count" class="text-night-text">0</strong></span>
+                </div>
+                <div class="px-3 py-1.5 rounded-xl bg-night-bg border border-night-border flex items-center gap-2 text-night-muted">
+                    <i class="fa-solid fa-bookmark text-night-amber"></i>
+                    <span>Xem lại: <strong id="stat-flag-count" class="text-night-text">0</strong></span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+        <!-- ==================== VIEW 1: SETUP SCREEN ==================== -->
+        <section id="view-setup" class="fade-in max-w-4xl mx-auto space-y-6">
+            <!-- Welcome Banner -->
+            <div class="p-6 rounded-2xl bg-night-card border border-night-border flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <h2 class="text-xl font-bold text-night-text mb-1">Thiết lập phiên ôn tập IT3210</h2>
+                    <p class="text-sm text-night-muted leading-relaxed">
+                        Chọn chuyên đề (Tag), lọc các câu hay sai hoặc đã gắn cờ, sau đó bắt đầu tính giờ để đo tốc độ làm bài và phát hiện điểm nghẽn kiến thức.
+                    </p>
+                </div>
+                <button onclick="app.resetProgress()" class="self-start sm:self-center shrink-0 px-3 py-2 rounded-xl bg-night-bg hover:bg-night-elevated text-xs text-night-muted hover:text-night-rose border border-night-border transition flex items-center gap-1.5" title="Xóa lịch sử câu sai và câu gắn cờ">
+                    <i class="fa-solid fa-rotate-left"></i> Đặt lại lịch sử
+                </button>
+            </div>
+
+            <!-- Step 1: Filter Mode -->
+            <div class="p-6 rounded-2xl bg-night-card border border-night-border space-y-4">
+                <div class="flex items-center justify-between">
+                    <h3 class="font-semibold text-base text-night-text flex items-center gap-2">
+                        <span class="w-6 h-6 rounded-lg bg-sky-500/15 text-night-accent text-xs flex items-center justify-center font-bold">1</span>
+                        Nguồn câu hỏi
+                    </h3>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3" id="source-mode-group">
+                    <button type="button" data-mode="all" onclick="app.setSourceMode('all')" class="source-btn p-4 rounded-xl border text-left transition flex items-start gap-3 bg-sky-500/10 border-sky-500/50 text-night-text">
+                        <i class="fa-solid fa-layer-group text-night-accent mt-1"></i>
+                        <div>
+                            <div class="font-medium text-sm">Tất cả câu hỏi</div>
+                            <div class="text-xs text-night-muted mt-0.5">Toàn bộ ngân hàng 39 câu</div>
+                        </div>
+                    </button>
+                    <button type="button" data-mode="wrong" onclick="app.setSourceMode('wrong')" class="source-btn p-4 rounded-xl border border-night-border bg-night-bg hover:bg-night-elevated text-left transition flex items-start gap-3 text-night-muted">
+                        <i class="fa-solid fa-triangle-exclamation text-night-rose mt-1"></i>
+                        <div>
+                            <div class="font-medium text-sm text-night-text">Chỉ câu đã làm sai</div>
+                            <div class="text-xs text-night-muted mt-0.5">Hiện có <span id="mode-wrong-num" class="text-night-rose font-semibold">0</span> câu cần khắc phục</div>
+                        </div>
+                    </button>
+                    <button type="button" data-mode="flagged" onclick="app.setSourceMode('flagged')" class="source-btn p-4 rounded-xl border border-night-border bg-night-bg hover:bg-night-elevated text-left transition flex items-start gap-3 text-night-muted">
+                        <i class="fa-solid fa-bookmark text-night-amber mt-1"></i>
+                        <div>
+                            <div class="font-medium text-sm text-night-text">Đã đánh dấu xem lại</div>
+                            <div class="text-xs text-night-muted mt-0.5">Hiện có <span id="mode-flag-num" class="text-night-amber font-semibold">0</span> câu đã tick</div>
+                        </div>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Step 2: Tags Selection -->
+            <div class="p-6 rounded-2xl bg-night-card border border-night-border space-y-4">
+                <div class="flex items-center justify-between">
+                    <h3 class="font-semibold text-base text-night-text flex items-center gap-2">
+                        <span class="w-6 h-6 rounded-lg bg-sky-500/15 text-night-accent text-xs flex items-center justify-center font-bold">2</span>
+                        Chọn chuyên đề (Tags)
+                    </h3>
+                    <button type="button" onclick="app.toggleAllTags()" id="btn-toggle-tags" class="text-xs font-medium text-night-accent hover:underline">
+                        Bỏ chọn tất cả
+                    </button>
+                </div>
+                <div id="tags-container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                    <!-- Rendered dynamically -->
+                </div>
+            </div>
+
+            <!-- Step 3: Quantity & Shuffle Options -->
+            <div class="p-6 rounded-2xl bg-night-card border border-night-border space-y-5">
+                <h3 class="font-semibold text-base text-night-text flex items-center gap-2">
+                    <span class="w-6 h-6 rounded-lg bg-sky-500/15 text-night-accent text-xs flex items-center justify-center font-bold">3</span>
+                    Số lượng câu & Tùy chọn trộn đề
+                </h3>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- Question Count -->
+                    <div class="space-y-2.5">
+                        <label class="text-xs font-medium uppercase tracking-wider text-night-muted">Số câu muốn luyện (Khả dụng: <span id="available-count" class="text-night-accent font-bold">39</span>)</label>
+                        <div class="flex flex-wrap gap-2" id="count-options">
+                            <button type="button" data-count="5" onclick="app.setQuestionCount(5)" class="count-btn px-4 py-2 rounded-xl text-sm font-medium border border-night-border bg-night-bg hover:bg-night-elevated transition">5 câu</button>
+                            <button type="button" data-count="10" onclick="app.setQuestionCount(10)" class="count-btn px-4 py-2 rounded-xl text-sm font-medium border border-night-border bg-night-bg hover:bg-night-elevated transition">10 câu</button>
+                            <button type="button" data-count="20" onclick="app.setQuestionCount(20)" class="count-btn px-4 py-2 rounded-xl text-sm font-medium border border-night-border bg-night-bg hover:bg-night-elevated transition">20 câu</button>
+                            <button type="button" data-count="all" onclick="app.setQuestionCount('all')" class="count-btn px-4 py-2 rounded-xl text-sm font-medium border border-sky-500/50 bg-sky-500/15 text-sky-300 transition">Tất cả</button>
+                        </div>
+                    </div>
+
+                    <!-- Shuffle Toggles -->
+                    <div class="space-y-3">
+                        <label class="text-xs font-medium uppercase tracking-wider text-night-muted">Cấu hình đề thi</label>
+                        <div class="space-y-2.5">
+                            <label class="flex items-center justify-between p-3 rounded-xl bg-night-bg border border-night-border cursor-pointer hover:border-night-muted/50 transition">
+                                <span class="text-sm text-night-text flex items-center gap-2">
+                                    <i class="fa-solid fa-shuffle text-night-accent"></i> Trộn thứ tự câu hỏi
+                                </span>
+                                <input type="checkbox" id="opt-shuffle-q" checked class="w-4 h-4 accent-sky-400 rounded cursor-pointer">
+                            </label>
+                            <label class="flex items-center justify-between p-3 rounded-xl bg-night-bg border border-night-border cursor-pointer hover:border-night-muted/50 transition">
+                                <span class="text-sm text-night-text flex items-center gap-2">
+                                    <i class="fa-solid fa-arrows-up-down text-night-emerald"></i> Trộn thứ tự đáp án (A, B, C, D)
+                                </span>
+                                <input type="checkbox" id="opt-shuffle-opt" checked class="w-4 h-4 accent-sky-400 rounded cursor-pointer">
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Start Button -->
+                <div class="pt-2">
+                    <button type="button" id="btn-start-quiz" onclick="app.startQuiz()" class="w-full py-3.5 px-6 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-base shadow-lg shadow-sky-500/10 transition flex items-center justify-center gap-2.5">
+                        <i class="fa-solid fa-play"></i>
+                        <span>Bắt đầu làm bài & Tính giờ (<span id="start-btn-count">39</span> câu)</span>
+                    </button>
+                    <p id="setup-warning" class="hidden text-center text-xs text-night-rose mt-2.5">
+                        <i class="fa-solid fa-circle-exclamation mr-1"></i> Không có câu hỏi nào khớp với bộ lọc hiện tại. Hãy chọn thêm Tag hoặc đổi nguồn câu hỏi!
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== VIEW 2: QUIZ WORKSPACE ==================== -->
+        <section id="view-quiz" class="hidden fade-in">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                
+                <!-- Left Column: Question Card & Deep Explanation (8 cols) -->
+                <div class="lg:col-span-8 space-y-5">
+                    <div class="p-5 sm:p-7 rounded-2xl bg-night-card border border-night-border space-y-6">
+                        <!-- Top Meta Row -->
+                        <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-night-border">
+                            <div class="flex items-center gap-2.5">
+                                <span id="q-number-badge" class="px-3 py-1 rounded-lg bg-sky-500/15 text-night-accent font-mono font-semibold text-sm">
+                                    Câu 1 / 39
+                                </span>
+                                <span id="q-tag-badge" class="px-2.5 py-1 rounded-lg bg-night-bg border border-night-border text-xs text-night-muted">
+                                    Kiểu dữ liệu & Toán tử
+                                </span>
+                            </div>
+
+                            <!-- Flag / Tick Button -->
+                            <button type="button" id="btn-flag-q" onclick="app.toggleFlagCurrent()" class="px-3 py-1.5 rounded-xl border border-night-border bg-night-bg hover:bg-night-elevated text-xs font-medium text-night-muted transition flex items-center gap-2">
+                                <i class="fa-regular fa-bookmark"></i>
+                                <span>Đánh dấu xem lại</span>
+                            </button>
+                        </div>
+
+                        <!-- Question Prompt & Code Block -->
+                        <div class="space-y-4">
+                            <h2 id="q-text" class="text-base sm:text-lg font-medium text-night-text leading-relaxed">
+                                Nội dung câu hỏi...
+                            </h2>
+                            <div id="q-code-wrapper" class="hidden rounded-xl bg-[#0d1015] border border-night-border overflow-hidden">
+                                <div class="px-4 py-1.5 bg-night-bg/80 border-b border-night-border flex items-center justify-between text-xs text-night-muted font-mono">
+                                    <span>main.c</span>
+                                    <span>ISO C99</span>
+                                </div>
+                                <pre class="p-4 text-sm text-sky-200 overflow-x-auto leading-relaxed"><code id="q-code"></code></pre>
+                            </div>
+                        </div>
+
+                        <!-- Options List -->
+                        <div id="q-options" class="space-y-3">
+                            <!-- Options rendered dynamically -->
+                        </div>
+
+                        <!-- Action Bar: Check Answer & Prev/Next -->
+                        <div class="pt-4 border-t border-night-border flex flex-wrap items-center justify-between gap-3">
+                            <div class="flex items-center gap-2">
+                                <button type="button" id="btn-prev" onclick="app.prevQuestion()" class="px-4 py-2.5 rounded-xl bg-night-bg hover:bg-night-elevated border border-night-border text-sm font-medium text-night-text disabled:opacity-40 disabled:pointer-events-none transition flex items-center gap-2">
+                                    <i class="fa-solid fa-arrow-left"></i> Trước
+                                </button>
+                                <button type="button" id="btn-next" onclick="app.nextQuestion()" class="px-4 py-2.5 rounded-xl bg-night-bg hover:bg-night-elevated border border-night-border text-sm font-medium text-night-text disabled:opacity-40 disabled:pointer-events-none transition flex items-center gap-2">
+                                    Sau <i class="fa-solid fa-arrow-right"></i>
+                                </button>
+                            </div>
+
+                            <button type="button" id="btn-check-answer" onclick="app.checkCurrentAnswer()" class="px-5 py-2.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-night-emerald border border-emerald-500/40 text-sm font-semibold transition flex items-center gap-2">
+                                <i class="fa-solid fa-magnifying-glass-chart"></i>
+                                <span>Kiểm tra & Xem giải thích</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 3-Layer Deep Explanation Panel -->
+                    <div id="explanation-panel" class="hidden fade-in p-5 sm:p-7 rounded-2xl bg-night-card border border-night-border space-y-5">
+                        <div class="flex items-center justify-between border-b border-night-border pb-3">
+                            <h3 class="font-bold text-base text-night-text flex items-center gap-2">
+                                <i class="fa-solid fa-graduation-cap text-night-accent"></i>
+                                Phân tích chuyên sâu 3 tầng
+                            </h3>
+                            <span id="exp-result-badge" class="px-3 py-1 rounded-full text-xs font-semibold"></span>
+                        </div>
+
+                        <!-- Layer 1: Answer Explanation -->
+                        <div class="p-4 rounded-xl bg-night-bg border border-night-border space-y-2">
+                            <div class="text-xs font-bold uppercase tracking-wider text-night-emerald flex items-center gap-1.5">
+                                <i class="fa-solid fa-check-double"></i> 1. Giải thích đáp án & Loại trừ
+                            </div>
+                            <p id="exp-reason" class="text-sm text-night-text leading-relaxed"></p>
+                        </div>
+
+                        <!-- Layer 2: Manual Code Trace -->
+                        <div class="p-4 rounded-xl bg-night-bg border border-night-border space-y-2">
+                            <div class="text-xs font-bold uppercase tracking-wider text-night-accent flex items-center gap-1.5">
+                                <i class="fa-solid fa-microchip"></i> 2. Chạy code thủ công (Manual Trace / Cơ chế bộ nhớ)
+                            </div>
+                            <div id="exp-trace" class="text-sm text-slate-300 leading-relaxed font-mono bg-[#0d1015] p-3.5 rounded-lg border border-night-border/70 whitespace-pre-line overflow-x-auto"></div>
+                        </div>
+
+                        <!-- Layer 3: Key Takeaway -->
+                        <div class="p-4 rounded-xl bg-amber-500/5 border border-amber-500/25 space-y-1.5">
+                            <div class="text-xs font-bold uppercase tracking-wider text-night-amber flex items-center gap-1.5">
+                                <i class="fa-solid fa-lightbulb"></i> 3. Kiến thức cốt lõi cần nhớ (Bẫy IT3210)
+                            </div>
+                            <p id="exp-takeaway" class="text-sm text-amber-100/90 leading-relaxed"></p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Column: Question Palette & Legend (4 cols) -->
+                <aside class="lg:col-span-4 space-y-4 lg:sticky lg:top-24">
+                    <div class="p-5 rounded-2xl bg-night-card border border-night-border space-y-4">
+                        <div class="flex items-center justify-between">
+                            <h3 class="font-semibold text-sm text-night-text">Danh sách câu hỏi</h3>
+                            <span id="palette-progress" class="text-xs font-mono text-night-muted">0/39 đã chọn</span>
+                        </div>
+
+                        <!-- Grid of Question Numbers -->
+                        <div id="question-palette" class="grid grid-cols-5 sm:grid-cols-8 lg:grid-cols-5 gap-2 max-h-[340px] overflow-y-auto pr-1">
+                            <!-- Palette buttons rendered dynamically -->
+                        </div>
+
+                        <!-- Legend -->
+                        <div class="pt-3 border-t border-night-border grid grid-cols-2 gap-2 text-xs text-night-muted">
+                            <div class="flex items-center gap-2">
+                                <span class="w-3 h-3 rounded bg-night-bg border border-night-border inline-block"></span> Chưa làm
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span class="w-3 h-3 rounded bg-sky-500/25 border border-sky-400 inline-block"></span> Đã chọn
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span class="w-3 h-3 rounded bg-emerald-500/25 border border-emerald-400 inline-block"></span> Đúng
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span class="w-3 h-3 rounded bg-rose-500/25 border border-rose-400 inline-block"></span> Sai
+                            </div>
+                            <div class="flex items-center gap-2 col-span-2">
+                                <span class="w-3 h-3 rounded-full bg-amber-400 inline-block"></span> Đã đánh dấu xem lại (Tick)
+                            </div>
+                        </div>
+                    </div>
+                </aside>
+            </div>
+        </section>
+
+        <!-- ==================== VIEW 3: SUMMARY & BOTTLENECK ANALYTICS ==================== -->
+        <section id="view-summary" class="hidden fade-in max-w-5xl mx-auto space-y-6">
+            <!-- Top KPI Cards -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="p-5 rounded-2xl bg-night-card border border-night-border">
+                    <div class="text-xs text-night-muted uppercase tracking-wider mb-1">Điểm số / Chính xác</div>
+                    <div class="text-2xl sm:text-3xl font-bold text-night-emerald font-mono" id="sum-score">0/0</div>
+                    <div class="text-xs text-night-muted mt-1" id="sum-accuracy">Tỷ lệ đúng: 0%</div>
+                </div>
+                <div class="p-5 rounded-2xl bg-night-card border border-night-border">
+                    <div class="text-xs text-night-muted uppercase tracking-wider mb-1">Tổng thời gian</div>
+                    <div class="text-2xl sm:text-3xl font-bold text-night-text font-mono" id="sum-total-time">00:00</div>
+                    <div class="text-xs text-night-muted mt-1">Thời gian thực tế làm bài</div>
+                </div>
+                <div class="p-5 rounded-2xl bg-night-card border border-night-border">
+                    <div class="text-xs text-night-muted uppercase tracking-wider mb-1">Trung bình / Câu</div>
+                    <div class="text-2xl sm:text-3xl font-bold text-night-accent font-mono" id="sum-avg-time">0.0s</div>
+                    <div class="text-xs text-night-muted mt-1">Tốc độ xử lý trung bình</div>
+                </div>
+                <div class="p-5 rounded-2xl bg-night-card border border-night-border">
+                    <div class="text-xs text-night-muted uppercase tracking-wider mb-1">Chuyên đề chậm nhất</div>
+                    <div class="text-base sm:text-lg font-bold text-night-amber truncate mt-1" id="sum-slowest-tag">—</div>
+                    <div class="text-xs text-night-muted mt-1" id="sum-slowest-tag-time">0.0s / câu</div>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex flex-wrap items-center gap-3">
+                <button type="button" id="btn-retry-wrong" onclick="app.retrySessionWrong()" class="px-5 py-2.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 text-night-rose border border-rose-500/40 text-sm font-semibold transition flex items-center gap-2">
+                    <i class="fa-solid fa-rotate-right"></i> Luyện lại các câu vừa sai (<span id="sum-wrong-count">0</span>)
+                </button>
+                <button type="button" onclick="app.reviewQuizMode()" class="px-5 py-2.5 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-500/40 text-sm font-semibold transition flex items-center gap-2">
+                    <i class="fa-solid fa-eye"></i> Xem lại toàn bộ bài vừa làm
+                </button>
+                <button type="button" onclick="app.goHome()" class="px-5 py-2.5 rounded-xl bg-night-card hover:bg-night-elevated text-night-text border border-night-border text-sm font-medium transition flex items-center gap-2">
+                    <i class="fa-solid fa-sliders"></i> Quay về màn hình Setup
+                </button>
+            </div>
+
+            <!-- Bottleneck Analysis Grid -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Tag Performance Breakdown (7 cols) -->
+                <div class="lg:col-span-7 p-6 rounded-2xl bg-night-card border border-night-border space-y-4">
+                    <div>
+                        <h3 class="font-bold text-base text-night-text flex items-center gap-2">
+                            <i class="fa-solid fa-chart-bar text-night-accent"></i>
+                            Phân tích hiệu suất & tốc độ theo Tag
+                        </h3>
+                        <p class="text-xs text-night-muted mt-0.5">Phát hiện nhóm kiến thức nào khiến bạn mất nhiều thời gian hoặc hay sai nhất</p>
+                    </div>
+                    <div id="tag-analytics-list" class="space-y-3.5">
+                        <!-- Rendered dynamically -->
+                    </div>
+                </div>
+
+                <!-- Top Slowest / Bottleneck Questions (5 cols) -->
+                <div class="lg:col-span-5 p-6 rounded-2xl bg-night-card border border-night-border space-y-4">
+                    <div>
+                        <h3 class="font-bold text-base text-night-text flex items-center gap-2">
+                            <i class="fa-solid fa-hourglass-half text-night-amber"></i>
+                            Top câu hỏi "mắc kẹt" lâu nhất
+                        </h3>
+                        <p class="text-xs text-night-muted mt-0.5">Bấm vào từng câu để mở xem lại ngay lời giải chi tiết</p>
+                    </div>
+                    <div id="slowest-questions-list" class="space-y-2.5">
+                        <!-- Rendered dynamically -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Custom Modal for Confirm / Alerts (No browser alert/confirm) -->
+    <div id="custom-modal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-night-card border border-night-border rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl fade-in">
+            <div class="flex items-center gap-3">
+                <div id="modal-icon" class="w-10 h-10 rounded-xl bg-sky-500/15 text-night-accent flex items-center justify-center text-lg">
+                    <i class="fa-solid fa-circle-question"></i>
+                </div>
+                <h3 id="modal-title" class="font-bold text-lg text-night-text">Xác nhận</h3>
+            </div>
+            <p id="modal-message" class="text-sm text-night-muted leading-relaxed">Nội dung thông báo</p>
+            <div class="flex items-center justify-end gap-3 pt-2" id="modal-actions">
+                <button type="button" onclick="app.closeModal()" class="px-4 py-2 rounded-xl bg-night-bg hover:bg-night-elevated border border-night-border text-sm text-night-text transition">Hủy</button>
+                <button type="button" id="modal-confirm-btn" class="px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold text-sm transition">Đồng ý</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * NGÂN HÀNG 39 CÂU HỎI CHUẨN HÓA TỪ ĐỀ THI CUỐI KỲ IT3210 (HUST - LỚP THẦY HUY KÍP 3.2)
+         * Đầy đủ 6 Tag chuyên đề + 3 tầng giải thích (Đáp án, Manual Trace, Kiến thức cần nhớ).
+         */
+        const QUESTIONS_DB = [
+            {
+                id: 1,
+                tag: "Kiểu dữ liệu & Toán tử",
+                question: "Các từ khóa signed và unsigned có thể được sử dụng cho kiểu dữ liệu nào trong ngôn ngữ C?",
+                code: "",
+                options: [
+                    "float, double, long double",
+                    "short, int, long, char, float, double, long double",
+                    "short, int, long, char",
+                    "Không có đáp án đúng"
+                ],
+                correctIndex: 2,
+                explanation: {
+                    reason: "Đáp án đúng là (short, int, long, char). Trong chuẩn C, hai bộ bổ trợ dấu (signed/unsigned) chỉ áp dụng cho các kiểu số nguyên (integral types), bao gồm char, short, int, long (và long long). Các kiểu số thực dấu phẩy động (float, double, long double) luôn có dấu mặc định và không đi kèm signed/unsigned.",
+                    trace: "Kiểm tra cú pháp trình biên dịch (Compiler Type Checking):\n- signed char c;   -> Hợp lệ (-128 đến 127)\n- unsigned int x;  -> Hợp lệ (0 đến 65535 hoặc 4294967295)\n- unsigned float f; -> Lỗi biên dịch: 'signed' or 'unsigned' invalid for 'float'",
+                    takeaway: "Trong C, kiểu char được xếp vào nhóm kiểu số nguyên (lưu mã ASCII 1 byte), nên dùng được với signed/unsigned. Số thực (float, double) tuyệt đối không dùng signed/unsigned."
+                }
+            },
+            {
+                id: 2,
+                tag: "Vòng lặp & Rẽ nhánh",
+                question: "Kết quả của chương trình sau là gì?",
+                code: `#include <stdio.h>\nint main(){\n    char code = 10;\n    switch(code) {\n        case 10: printf("COVID "); break;\n        case 2+8: printf("19 "); break;\n        default: printf("VIRUS");\n    }\n    printf("CORONA");\n}`,
+                options: [
+                    "COVID CORONA",
+                    "19 VIRUS CORONA",
+                    "19 VIRUS",
+                    "Lỗi biên dịch"
+                ],
+                correctIndex: 3,
+                explanation: {
+                    reason: "Đáp án đúng là Lỗi biên dịch (Compile Error). Trong một khối lệnh switch, giá trị các nhãn case phải là hằng số duy nhất (không được trùng nhau). Ở đây, biểu thức hằng 2+8 được trình biên dịch tính thành 10, trùng với nhãn case 10 ở ngay phía trên.",
+                    trace: "Giai đoạn biên dịch (Compile-time):\n1. Đọc nhãn 1: case 10 -> Giá trị hằng = 10.\n2. Đọc nhãn 2: case 2+8 -> Trình biên dịch rút gọn hằng (Constant Folding) thành 10.\n3. Phát hiện trùng lặp nhãn case (duplicate case value '10') -> Dừng biên dịch và báo lỗi!",
+                    takeaway: "Mỗi nhãn case trong switch phải có giá trị hằng số khác biệt hoàn toàn sau khi tính toán biểu thức hằng. Hai case trùng giá trị sẽ gây lỗi biên dịch ngay lập tức."
+                }
+            },
+            {
+                id: 3,
+                tag: "Vòng lặp & Rẽ nhánh",
+                question: "Câu lệnh switch có thể là một câu lệnh con của if không? Ví dụ như dạng sau:",
+                code: `if (expr)\n    switch (x) {\n        /*...*/\n    }`,
+                options: [
+                    "True (Đúng)",
+                    "False (Sai)"
+                ],
+                correctIndex: 0,
+                explanation: {
+                    reason: "Đáp án đúng là True (Đúng). Trong cú pháp chuẩn của C, thân của nhánh if (hoặc else) chấp nhận bất kỳ câu lệnh (statement) hợp lệ nào — bao gồm câu lệnh đơn, khối lệnh { }, vòng lặp, if lồng nhau, hoặc một cấu trúc switch.",
+                    trace: "Phân tích cú pháp (Syntax Tree):\nif (expr) <statement>\nỞ đây <statement> chính là khối lệnh lựa chọn switch (x) { ... }.\nNếu expr khác 0 (đúng), luồng điều khiển đi vào kiểm tra biểu thức x trong switch. Nếu expr bằng 0 (sai), toàn bộ khối switch bị bỏ qua.",
+                    takeaway: "Các cấu trúc điều khiển trong C (if, switch, for, while, do-while) có thể lồng vào nhau tự do không giới hạn độ sâu."
+                }
+            },
+            {
+                id: 4,
+                tag: "Chuỗi & Hàm thư viện",
+                question: "Cho biết câu lệnh khai báo sau trong ngôn ngữ C. Chọn đáp án thích hợp dưới đây:",
+                code: `char *s = "Hello" + "Hello" + "World!";`,
+                options: [
+                    "s trỏ tới xâu \"HelloHelloWorld!\"",
+                    "Có lỗi cú pháp (Lỗi biên dịch)",
+                    "s trỏ tới xâu \"Hello\"",
+                    "s trỏ tới xâu \"Hello World!\""
+                ],
+                correctIndex: 1,
+                explanation: {
+                    reason: "Đáp án đúng là Có lỗi cú pháp (Lỗi biên dịch). Ngôn ngữ C không hỗ trợ toán tử '+' để nối hai chuỗi ký tự như Python hay Java. Mỗi chuỗi hằng \"Hello\" có kiểu là mảng ký tự (tự suy biến thành con trỏ const char*), và trong C không tồn tại phép cộng hai con trỏ (invalid operands to binary +).",
+                    trace: "Phân tích kiểu toán hạng:\n1. \"Hello\" -> địa chỉ vùng nhớ hằng (kiểu char*)\n2. \"Hello\" + \"Hello\" -> phép cộng (char*) + (char*)\n3. Trình biên dịch báo lỗi: invalid operands to binary + (have 'char *' and 'char *').\n(Lưu ý: Muốn nối chuỗi hằng trong C chỉ cần viết liền nhau không có dấu +: char *s = \"Hello\" \"World!\";)",
+                    takeaway: "C không có toán tử '+' để nối chuỗi. Muốn nối chuỗi phải dùng hàm strcat() trong <string.h>, hoặc đặt các chuỗi hằng cạnh nhau mà không dùng dấu '+'."
+                }
+            },
+            {
+                id: 5,
+                tag: "Struct & File I/O",
+                question: "Một danh sách các sinh viên được khai báo như dưới đây. Tìm câu lệnh phù hợp tại vị trí X trong vòng lặp for để in ra tên của các sinh viên sinh năm 1900:",
+                code: `struct { int NS; char Ten[30]; } DS[100]; // (NS: năm sinh, Ten: tên)\nint i;\nfor(i = 0; i < 100; i++) X;`,
+                options: [
+                    "if(DS.NS[i] == 1900) puts(DS[i].Ten);",
+                    "if(DS[i].NS == 1900) puts(DS.Ten);",
+                    "if(DS[i].NS == 1900) printf(\"%d\", DS[i].Ten);",
+                    "if(DS[i].NS == 1900) printf(\"%s\", DS[i].Ten);"
+                ],
+                correctIndex: 3,
+                explanation: {
+                    reason: "Đáp án đúng là if(DS[i].NS == 1900) printf(\"%s\", DS[i].Ten);. Vì DS là một mảng 100 phần tử kiểu struct, ta phải truy cập phần tử thứ i bằng DS[i] trước, sau đó mới dùng toán tử chấm (.) để truy cập trường NS hoặc Ten. Đồng thời Ten là mảng ký tự (chuỗi) nên phải dùng đặc tả %s.",
+                    trace: "Kiểm tra từng biểu thức:\n- DS là mảng -> DS[i] là 1 struct sinh viên.\n- DS[i].NS -> kiểu int (năm sinh) -> so sánh == 1900.\n- DS[i].Ten -> kiểu char[30] (chuỗi tên) -> in bằng printf(\"%s\", DS[i].Ten).\n- Phương án A sai vì viết DS.NS[i]; B sai vì DS.Ten; C sai vì dùng %d để in chuỗi.",
+                    takeaway: "Với mảng cấu trúc Arr[N]: luôn lấy chỉ số mảng trước rồi mới truy cập thành phần: Arr[i].member."
+                }
+            },
+            {
+                id: 6,
+                tag: "Vòng lặp & Rẽ nhánh",
+                question: "Kết quả của chương trình sau là gì?",
+                code: `#include <stdio.h>\nint main(){\n    int a;\n    switch(a) { printf("PINE "); }\n    printf("APPLE");\n}`,
+                options: [
+                    "APPLE",
+                    "Lỗi biên dịch",
+                    "Không in gì ra màn hình",
+                    "PINE APPLE"
+                ],
+                correctIndex: 0,
+                explanation: {
+                    reason: "Đáp án đúng là APPLE. Trong khối switch(a), lệnh printf(\"PINE \") nằm bên trong thân switch nhưng lại không thuộc bất kỳ nhãn case hay default nào. Khi switch thực thi, nó tìm nhãn case khớp với giá trị của a; vì không có case nào cả nên toàn bộ câu lệnh bên trong switch bị bỏ qua hoàn toàn.",
+                    trace: "Luồng thực thi từng bước:\n1. int a; -> a chứa giá trị rác.\n2. switch(a) -> Tìm nhãn case khớp với a.\n3. Bên trong { ... } không có nhãn case hay default nào -> Lệnh printf(\"PINE \") không bao giờ được nhảy tới (unreachable code).\n4. Thoát switch, chạy tiếp lệnh printf(\"APPLE\"); -> In ra: APPLE.",
+                    takeaway: "Mọi câu lệnh trong thân switch đứng trước nhãn case/default đầu tiên đều hợp lệ về mặt cú pháp nhưng sẽ không bao giờ được thực thi."
+                }
+            },
+            {
+                id: 7,
+                tag: "Kiểu dữ liệu & Toán tử",
+                question: "Phát biểu: \"char là tên ngắn của kiểu signed char\", đúng hay sai?",
+                code: "",
+                options: [
+                    "True (Đúng)",
+                    "False (Sai)"
+                ],
+                correctIndex: 1,
+                explanation: {
+                    reason: "Đáp án đúng là False (Sai). Theo tiêu chuẩn ngôn ngữ C, char, signed char và unsigned char là 3 kiểu dữ liệu phân biệt (distinct types). Việc kiểu char mặc định có dấu (tương đương signed char) hay không dấu (tương đương unsigned char) phụ thuộc vào từng trình biên dịch và kiến trúc phần cứng (ví dụ: x86 thường mặc định signed, ARM thường mặc định unsigned).",
+                    trace: "So sánh với kiểu int:\n- Với int: 'int' chính là tên ngắn của 'signed int' (luôn có dấu).\n- Với char: Tiêu chuẩn C quy định 'char' là kiểu độc lập, tính chất dấu là implementation-defined (do trình biên dịch quyết định).",
+                    takeaway: "Không giống như int (luôn là signed int), char KHÔNG mặc định là tên viết tắt của signed char theo chuẩn C."
+                }
+            },
+            {
+                id: 8,
+                tag: "Kiểu dữ liệu & Toán tử",
+                question: "Biết sau khi thực hiện lệnh gán dưới đây, giá trị của y là 100. Hỏi giá trị của biến x (kiểu int) ban đầu có thể là bao nhiêu?",
+                code: `unsigned char y;\ny = x + 256;`,
+                options: [
+                    "99",
+                    "101",
+                    "100",
+                    "Không có giá trị thích hợp cho x vì lỗi tràn số."
+                ],
+                correctIndex: 2,
+                explanation: {
+                    reason: "Đáp án đúng là 100. Kiểu unsigned char có kích thước 1 byte (8 bit), lưu trữ các giá trị từ 0 đến 255. Khi gán một số nguyên lớn hơn 255 vào unsigned char, C thực hiện phép chia lấy dư cho 256 (modulo 256). Vì (100 + 256) % 256 = 356 % 256 = 100, nên x = 100.",
+                    trace: "Tính toán tràn số nguyên không dấu (Unsigned Wrap-around):\n- Miền giá trị unsigned char: [0 .. 255] (tổng cộng 2^8 = 256 giá trị).\n- Thử x = 100:\n  x + 256 = 100 + 256 = 356.\n  Biểu diễn nhị phân 356: 1 0110 0100 (9 bit).\n  Ép về unsigned char (giữ lại 8 bit thấp): 0110 0100 = 100.\n- Vậy y nhận giá trị 100.",
+                    takeaway: "Gán số nguyên vào unsigned char tương đương lấy phần dư khi chia cho 256 (giữ 8 bit cuối). Cộng thêm bội số của 256 không làm thay đổi giá trị unsigned char."
+                }
+            },
+            {
+                id: 9,
+                tag: "Kiểu dữ liệu & Toán tử",
+                question: "Kết quả của biểu thức x/y trong trường hợp sau là gì?",
+                code: `int x = 8, y = 3;`,
+                options: [
+                    "2.666667",
+                    "2.6666666...",
+                    "3",
+                    "2"
+                ],
+                correctIndex: 3,
+                explanation: {
+                    reason: "Đáp án đúng là 2. Cả x và y đều có kiểu số nguyên (int). Trong C, toán tử chia '/' giữa hai toán hạng kiểu nguyên sẽ thực hiện phép chia lấy phần nguyên (integer division), cắt bỏ hoàn toàn phần thập phân sau dấu phẩy (không làm tròn).",
+                    trace: "Đánh giá biểu thức x / y:\n1. Kiểu của x: int (giá trị 8).\n2. Kiểu của y: int (giá trị 3).\n3. Phép chia nguyên: 8 / 3 = 2 dư 2.\n4. Phần thập phân (.666...) bị cắt bỏ -> Kết quả là số nguyên 2.",
+                    takeaway: "Số nguyên chia cho số nguyên trong C luôn cho ra kết quả là số nguyên (cắt phần thập phân). Muốn chia ra số thực phải ép kiểu ít nhất một toán hạng: (double)x / y."
+                }
+            },
+            {
+                id: 10,
+                tag: "Chuỗi & Hàm thư viện",
+                question: "Trong ngữ cảnh của thư viện C chuẩn (<string.h>), kết quả của hàm strcmp(\"abc\", \"abc\") là gì?",
+                code: "",
+                options: [
+                    "1",
+                    "2",
+                    "Không xác định",
+                    "0"
+                ],
+                correctIndex: 3,
+                explanation: {
+                    reason: "Đáp án đúng là 0. Hàm strcmp(s1, s2) so sánh hai chuỗi theo thứ tự từ điển (mã ASCII từng ký tự): trả về 0 nếu hai chuỗi giống hệt nhau, trả về số âm (< 0) nếu s1 < s2, và trả về số dương (> 0) nếu s1 > s2.",
+                    trace: "So sánh từng ký tự:\n- s1[0] ('a') == s2[0] ('a')\n- s1[1] ('b') == s2[1] ('b')\n- s1[2] ('c') == s2[2] ('c')\n- s1[3] ('\\0') == s2[3] ('\\0')\n-> Hai chuỗi bằng nhau -> Hàm trả về 0.",
+                    takeaway: "Bẫy kinh điển: strcmp(s1, s2) trả về 0 khi hai chuỗi BẰNG NHAU (nếu viết if(strcmp(s1, s2)) thì điều kiện sẽ sai khi 2 chuỗi giống nhau!)."
+                }
+            },
+            {
+                id: 11,
+                tag: "Vòng lặp & Rẽ nhánh",
+                question: "Chọn các giá trị phù hợp của x, y và z để đầu ra của đoạn mã sau in ra ký tự 'z'?",
+                code: `if (x % 3) printf("x");\nelse if (y % 3) printf("y");\nelse if (z % 3) printf("z");`,
+                options: [
+                    "x = 3, y = 6, z = 5",
+                    "x = 5, y = 5, z = 3",
+                    "x = 3, y = 5, z = 6",
+                    "x = 6, y = 9, z = 12"
+                ],
+                correctIndex: 0,
+                explanation: {
+                    reason: "Đáp án đúng là x = 3, y = 6, z = 5. Trong C, giá trị 0 tương đương Sai (False) và khác 0 tương đương Đúng (True). Để chương trình đi tới nhánh else if thứ hai và in ra 'z', điều kiện (x % 3) phải bằng 0 (x chia hết cho 3), (y % 3) phải bằng 0 (y chia hết cho 3), và (z % 3) phải khác 0 (z không chia hết cho 3).",
+                    trace: "Thử bộ giá trị x = 3, y = 6, z = 5:\n1. Kiểm tra if (x % 3): 3 % 3 = 0 (Sai) -> Bỏ qua printf(\"x\"), xuống else if.\n2. Kiểm tra else if (y % 3): 6 % 3 = 0 (Sai) -> Bỏ qua printf(\"y\"), xuống else if.\n3. Kiểm tra else if (z % 3): 5 % 3 = 2 (Khác 0 -> Đúng) -> Thực thi printf(\"z\").\n(Lưu ý: Ở đề gốc ảnh chụp bạn chọn nhầm y=5, x=5, z=3 sẽ in ra 'x').",
+                    takeaway: "Biểu thức điều kiện (n % 3) trong C có nghĩa là 'n KHÔNG chia hết cho 3' (vì chia hết thì dư 0 = False)."
+                }
+            },
+            {
+                id: 12,
+                tag: "Struct & File I/O",
+                question: "Cho khai báo struct như sau. Lựa chọn biểu thức hợp lệ trong các biểu thức dưới đây:",
+                code: `struct point { float x, y; } p1, p2;`,
+                options: [
+                    "p1 = p2",
+                    "Tất cả các đáp án đều sai",
+                    "p1 < p2",
+                    "p1 += p2"
+                ],
+                correctIndex: 0,
+                explanation: {
+                    reason: "Đáp án đúng là p1 = p2. Trong ngôn ngữ C, phép gán (=) được hỗ trợ trực tiếp giữa hai biến có cùng kiểu struct (sao chép toàn bộ giá trị các trường của p2 sang p1). Ngược lại, C không hỗ trợ các phép so sánh (<, >, ==) hay toán tử số học (+, +=) trực tiếp trên kiểu struct.",
+                    trace: "Kiểm tra tính hợp lệ từng toán tử với biến struct:\n- p1 = p2;  -> Hợp lệ (p1.x = p2.x; p1.y = p2.y).\n- p1 < p2;  -> Lỗi biên dịch: invalid operands to binary <.\n- p1 += p2; -> Lỗi biên dịch: invalid operands to binary +=.",
+                    takeaway: "Hai biến cùng kiểu struct trong C có thể GÁN trực tiếp cho nhau (p1 = p2), nhưng KHÔNG thể so sánh bằng == hay <, > trực tiếp."
+                }
+            },
+            {
+                id: 13,
+                tag: "Chuỗi & Hàm thư viện",
+                question: "Cho khai báo mảng ký tự s như sau. Kết quả của biểu thức sizeof(s) là gì?",
+                code: `char s[] = "12345";`,
+                options: [
+                    "4",
+                    "6",
+                    "Kích thước con trỏ là 8 bytes",
+                    "5"
+                ],
+                correctIndex: 1,
+                explanation: {
+                    reason: "Đáp án đúng là 6. Chuỗi hằng \"12345\" có 5 ký tự hiển thị ('1', '2', '3', '4', '5') cộng thêm 1 ký tự kết thúc chuỗi null ('\\0') được trình biên dịch tự động thêm vào cuối. Vì s là mảng tĩnh (char[6]), toán tử sizeof(s) trả về tổng số byte của cả mảng là 6 * 1 = 6 bytes.",
+                    trace: "Cấu trúc mảng s trong bộ nhớ:\nIndex:  [0]   [1]   [2]   [3]   [4]   [5]\nValue:  '1'   '2'   '3'   '4'   '5'   '\\0'\n- strlen(s) đếm số ký tự trước '\\0' -> trả về 5.\n- sizeof(s) đo tổng dung lượng bộ nhớ cấp phát cho mảng -> trả về 6.",
+                    takeaway: "Phân biệt rõ: strlen(\"12345\") = 5 (không tính '\\0'), còn sizeof(\"12345\") = 6 (tính cả ký tự kết thúc '\\0')."
+                }
+            },
+            {
+                id: 14,
+                tag: "Vòng lặp & Rẽ nhánh",
+                question: "Kết quả của chương trình sau là gì?",
+                code: `#include <stdio.h>\nint main(){\n    int k = 0;\n    for(k = 1; k <= 5; k++);\n    {\n        printf("%d ", k);\n    }\n    return 0;\n}`,
+                options: [
+                    "1 2 3 4",
+                    "5",
+                    "1 2 3 4 5",
+                    "6"
+                ],
+                correctIndex: 3,
+                explanation: {
+                    reason: "Đáp án đúng là 6. Chú ý dấu chấm phẩy ';' ngay sau dòng for(k = 1; k <= 5; k++);! Dấu chấm phẩy này tạo thành một vòng lặp có thân rỗng. Vòng lặp chạy tăng k từ 1 lên đến 6 thì điều kiện k <= 5 sai và thoát vòng lặp. Sau đó khối lệnh { printf(\"%d \", k); } mới chạy 1 lần duy nhất với k = 6.",
+                    trace: "Theo dõi biến k qua từng vòng lặp rỗng:\n- Khởi tạo: k = 1\n- Vòng 1: 1 <= 5 (Đúng) -> thân rỗng -> k++ thành 2\n- Vòng 2: 2 <= 5 (Đúng) -> thân rỗng -> k++ thành 3\n- Vòng 3: 3 <= 5 (Đúng) -> thân rỗng -> k++ thành 4\n- Vòng 4: 4 <= 5 (Đúng) -> thân rỗng -> k++ thành 5\n- Vòng 5: 5 <= 5 (Đúng) -> thân rỗng -> k++ thành 6\n- Kiểm tra: 6 <= 5 (Sai) -> Thoát vòng lặp.\n- Chạy khối lệnh bên dưới: In ra 6.",
+                    takeaway: "Luôn soi kỹ dấu chấm phẩy ';' sau for(...) hoặc while(...). Nó biến vòng lặp thành vòng lặp rỗng và chỉ chạy khối lệnh phía sau đúng 1 lần khi vòng lặp đã kết thúc."
+                }
+            },
+            {
+                id: 15,
+                tag: "Vòng lặp & Rẽ nhánh",
+                question: "Kết quả của chương trình sau là gì?",
+                code: `#include <stdio.h>\nint main(){\n    int x = 22, y = 12 % 5, j = 0;\n    for(j = 1; j < 10; j++) if(x != y);\n    printf("x = %d y = %d\\n", x, y);\n    return 0;\n}`,
+                options: [
+                    "x = 22 y = 2",
+                    "Hiển thị \"x = 22 y = 2\" 10 lần",
+                    "Lỗi biên dịch",
+                    "Không in gì ra màn hình"
+                ],
+                correctIndex: 0,
+                explanation: {
+                    reason: "Đáp án đúng là x = 22 y = 2. Đầu tiên, y = 12 % 5 = 2. Trong vòng lặp for, câu lệnh if(x != y); có dấu chấm phẩy kết thúc ngay sau điều kiện if, nên toàn bộ vòng lặp for chỉ thực hiện câu lệnh rỗng 9 lần mà không làm gì cả. Lệnh printf nằm ngoài vòng lặp nên chỉ in ra đúng 1 lần.",
+                    trace: "Chạy từng dòng lệnh:\n1. x = 22; y = 12 % 5 = 2; j = 0;\n2. Vòng lặp j chạy từ 1 đến 9:\n   Thân vòng lặp là: if(22 != 2) ; (câu lệnh rỗng).\n   Không có giá trị nào thay đổi.\n3. Kết thúc for (j = 10).\n4. Chạy printf(\"x = %d y = %d\\n\", 22, 2); -> In 1 dòng: x = 22 y = 2.",
+                    takeaway: "Câu lệnh printf không nằm trong ngoặc nhọn của for nên chỉ thuộc về for nếu đứng ngay sau for. Ở đây lệnh đứng ngay sau for là if(x != y);."
+                }
+            },
+            {
+                id: 16,
+                tag: "Kiểu dữ liệu & Toán tử",
+                question: "Cho khai báo biến như dưới đây. Kết quả của biểu thức so sánh y < z là bao nhiêu?",
+                code: `int y = -100;\nunsigned z = 10000;`,
+                options: [
+                    "So sánh không hợp lệ",
+                    "0",
+                    "1",
+                    "Không xác định"
+                ],
+                correctIndex: 1,
+                explanation: {
+                    reason: "Đáp án đúng là 0 (Sai). Theo quy tắc chuyển đổi kiểu số học thông thường (Usual Arithmetic Conversions) trong C, khi so sánh một số int (có dấu) và một số unsigned int (không dấu) cùng kích thước, số có dấu y = -100 sẽ bị ép kiểu ngầm định sang unsigned int. Giá trị -100 khi chuyển sang unsigned int trở thành một số dương khổng lồ (2^32 - 100 = 4,294,967,196), lớn hơn 10000 nên y < z là Sai (0).",
+                    trace: "Chuyển đổi kiểu ngầm định (Implicit Conversion):\n1. y = -100 (int) -> chuyển sang unsigned int:\n   Biểu diễn bù 2 của -100 trên 32-bit: 0xFFFFFF9C = 4294967196.\n2. Biểu thức trở thành: 4294967196U < 10000U.\n3. Phép so sánh này là Sai -> Trả về giá trị nguyên 0.",
+                    takeaway: "Bẫy cực hay gặp trong đề IT3210: Khi so sánh int âm với unsigned int, số int âm bị ép thành số dương rất lớn (gần 4.29 tỷ), khiến số âm > số dương!"
+                }
+            },
+            {
+                id: 17,
+                tag: "Chuỗi & Hàm thư viện",
+                question: "Kết quả của câu lệnh strlen(s) là gì với khai báo mảng s như sau:",
+                code: `char s[] = {'1', '2', '\\0', '3', '5', '\\0'};`,
+                options: [
+                    "2",
+                    "6",
+                    "5",
+                    "3"
+                ],
+                correctIndex: 0,
+                explanation: {
+                    reason: "Đáp án đúng là 2. Hàm strlen(s) duyệt từ đầu mảng s[0] và đếm số lượng ký tự cho đến khi gặp ký tự kết thúc chuỗi '\\0' ĐẦU TIÊN thì dừng lại ngay lập tức. Ở đây s[2] chính là '\\0', nên hàm chỉ đếm được 2 ký tự là '1' và '2'.",
+                    trace: "Quá trình duyệt của hàm strlen(s):\n- i = 0: s[0] = '1' (!= '\\0') -> count = 1\n- i = 1: s[1] = '2' (!= '\\0') -> count = 2\n- i = 2: s[2] = '\\0' (Gặp ký tự null!) -> DỪNG VÒNG LẶP.\n- Trả về count = 2. (Các phần tử '3', '5' phía sau bị bỏ qua).",
+                    takeaway: "Hàm strlen() luôn dừng ở ký tự '\\0' đầu tiên nó bắt gặp, bất kể phía sau còn dữ liệu gì trong mảng."
+                }
+            },
+            {
+                id: 18,
+                tag: "Kiểu dữ liệu & Toán tử",
+                question: "Kết quả của chương trình sau là gì?",
+                code: `#include <stdio.h>\nvoid myshow();\nint main(){\n    myshow(); myshow(); myshow();\n    return 0;\n}\nvoid myshow(){\n    static int k = 10;\n    printf("%d ", k);\n    k++;\n}`,
+                options: [
+                    "10 11 12",
+                    "10 11 11",
+                    "10 10 10",
+                    "Lỗi biên dịch"
+                ],
+                correctIndex: 0,
+                explanation: {
+                    reason: "Đáp án đúng là 10 11 12. Từ khóa static khai báo cho biến cục bộ k khiến biến này được cấp phát trong vùng nhớ tĩnh (Data Segment) thay vì Stack. Lệnh khởi tạo static int k = 10 chỉ chạy duy nhất 1 lần khi chương trình bắt đầu, và giá trị của k được bảo toàn giữa các lần gọi hàm.",
+                    trace: "Theo dõi qua 3 lần gọi hàm myshow():\n- Lần gọi 1: k khởi tạo = 10 -> in 10 -> k++ thành 11 (k không bị hủy khi thoát hàm).\n- Lần gọi 2: bỏ qua dòng khởi tạo, k đang là 11 -> in 11 -> k++ thành 12.\n- Lần gọi 3: k đang là 12 -> in 12 -> k++ thành 13.\n- Kết quả trên màn hình: 10 11 12",
+                    takeaway: "Biến cục bộ static chỉ khởi tạo 1 lần duy nhất và giữ nguyên giá trị sau mỗi lần kết thúc hàm."
+                }
+            },
+            {
+                id: 19,
+                tag: "Vòng lặp & Rẽ nhánh",
+                question: "Đâu là phát biểu đúng về vòng lặp while và do...while trong C?",
+                code: "",
+                options: [
+                    "Các câu lệnh trong while luôn luôn thực hiện ít nhất một lần",
+                    "Các câu lệnh trong while luôn luôn thực hiện một lần",
+                    "Các câu lệnh trong do...while luôn luôn thực hiện ít nhất một lần",
+                    "Các câu lệnh trong do...while luôn luôn thực hiện một lần"
+                ],
+                correctIndex: 2,
+                explanation: {
+                    reason: "Đáp án đúng là: Các câu lệnh trong do...while luôn luôn thực hiện ít nhất một lần. Vòng lặp do...while kiểm tra điều kiện lặp ở cuối thân vòng lặp (hậu kiểm), nên thân vòng lặp chắc chắn chạy lần đầu tiên trước khi điều kiện được xét.",
+                    trace: "So sánh luồng chạy:\n- while (cond) { body; } -> Kiểm tra cond trước -> Nếu sai ngay từ đầu thì body chạy 0 lần.\n- do { body; } while (cond); -> Chạy body trước (1 lần) -> Kiểm tra cond -> Nếu đúng thì lặp tiếp, nếu sai thì dừng (tổng cộng chạy 1 lần).",
+                    takeaway: "while kiểm tra điều kiện trước (0 hoặc nhiều lần); do...while kiểm tra điều kiện sau (ít nhất 1 lần)."
+                }
+            },
+            {
+                id: 20,
+                tag: "Tiền xử lý & Biên dịch",
+                question: "Câu lệnh #include (ví dụ #include <stdio.h>) sẽ được xử lý ở bước nào trong quá trình biên dịch chương trình C?",
+                code: "",
+                options: [
+                    "Pre-process (Tiền xử lý)",
+                    "Assemble (Hợp dịch)",
+                    "Compile (Biên dịch)",
+                    "Link (Liên kết)"
+                ],
+                correctIndex: 0,
+                explanation: {
+                    reason: "Đáp án đúng là Pre-process (Tiền xử lý). Tất cả các chỉ thị bắt đầu bằng dấu '#' (như #include, #define, #ifdef) đều được bộ tiền xử lý (Preprocessor) xử lý đầu tiên trước khi mã nguồn được chuyển sang trình biên dịch (Compiler).",
+                    trace: "4 giai đoạn dịch chương trình C:\n1. Pre-process (.c -> .i): Mở rộng macro (#define), chèn nội dung tệp tiêu đề (#include), xóa comment.\n2. Compile (.i -> .s): Dịch mã C sang mã hợp ngữ (Assembly).\n3. Assemble (.s -> .o): Dịch hợp ngữ sang mã máy (Object file).\n4. Link (.o -> .exe): Liên kết các file object và thư viện chuẩn thành file thực thi.",
+                    takeaway: "Mọi chỉ thị có dấu '#' ở đầu (#include, #define) đều thuộc giai đoạn đầu tiên: Pre-process (Tiền xử lý)."
+                }
+            },
+            {
+                id: 21,
+                tag: "Kiểu dữ liệu & Toán tử",
+                question: "Chọn đặc tả chuyển đổi (format specifier) đúng trong hàm printf để in ra số thực kiểu double có độ rộng tối thiểu = 10 vị trí và độ chính xác = 3 số sau dấu phẩy:",
+                code: "",
+                options: [
+                    "%3.10f",
+                    "%10.3f",
+                    "%10.3d",
+                    "Tất cả các đặc tả đều không chính xác"
+                ],
+                correctIndex: 1,
+                explanation: {
+                    reason: "Đáp án đúng là %10.3f. Trong hàm printf(), đặc tả %[width].[precision]f dùng để in cả kiểu float và double (vì float tự động nâng cấp lên double khi truyền vào hàm biến đổi tham số như printf). Số 10 đứng trước dấu chấm là độ rộng tối thiểu, số 3 sau dấu chấm là số chữ số thập phân.",
+                    trace: "Ví dụ minh họa với double x = 12.3456;\nprintf(\"%10.3f\", x);\n- Phần thập phân làm tròn 3 chữ số: 12.346 (chiếm 6 ký tự tính cả dấu chấm).\n- Độ rộng tối thiểu là 10 -> chèn thêm 4 dấu cách ở bên trái:\n  \"    12.346\" (tổng cộng đúng 10 ký tự).",
+                    takeaway: "Cú pháp định dạng số thực: %[độ rộng].[số chữ số thập phân]f. Trong printf, cả float và double đều dùng %f (khác với scanf dùng %lf cho double)."
+                }
+            },
+            {
+                id: 22,
+                tag: "Struct & File I/O",
+                question: "Chọn câu lệnh dưới đây có cùng kết quả với lệnh printf(\"Hello world!\\n\");",
+                code: "",
+                options: [
+                    "println(\"Hello world!\");",
+                    "fprintf(stdout, \"Hello world!\\n\");",
+                    "printf(\"Hello world!\\n\", stdout);",
+                    "write(\"Hello world!\\n\");"
+                ],
+                correctIndex: 1,
+                explanation: {
+                    reason: "Đáp án đúng là fprintf(stdout, \"Hello world!\\n\");. Hàm printf(...) thực chất chỉ là trường hợp đặc biệt của hàm xuất ra luồng tệp fprintf(stream, ...) với luồng xuất mặc định là thiết bị ra chuẩn stdout (màn hình console).",
+                    trace: "Cơ chế luồng chuẩn (Standard Streams) trong <stdio.h>:\n- stdin: Luồng vào chuẩn (bàn phím) -> scanf(...) == fscanf(stdin, ...)\n- stdout: Luồng ra chuẩn (màn hình) -> printf(...) == fprintf(stdout, ...)\n- stderr: Luồng báo lỗi chuẩn.",
+                    takeaway: "printf(format, ...) hoàn toàn tương đương với fprintf(stdout, format, ...)."
+                }
+            },
+            {
+                id: 23,
+                tag: "Con trỏ & Mảng",
+                question: "Kết quả của biểu thức p1 < p2 trong đoạn code sau là gì?",
+                code: `struct point { float x, y; } p;\nfloat *p1 = &p.x, *p2 = &p.y;`,
+                options: [
+                    "0",
+                    "1",
+                    "Không xác định, chỉ có thể so sánh các con trỏ đến các phần tử của mảng.",
+                    "Lỗi cú pháp: Không thể so sánh hai con trỏ"
+                ],
+                correctIndex: 1,
+                explanation: {
+                    reason: "Đáp án đúng là 1 (Đúng). Theo chuẩn ngôn ngữ C (ISO/IEC 9899 mục 6.5.8 về Relational operators), các thành phần bên trong một đối tượng struct được cấp phát bộ nhớ tăng dần theo đúng thứ tự khai báo. Do đó địa chỉ của thành phần khai báo trước (&p.x) luôn nhỏ hơn địa chỉ thành phần khai báo sau (&p.y), nên p1 < p2 luôn trả về 1.",
+                    trace: "Bố trí bộ nhớ của biến struct p:\nGiả sử p bắt đầu tại địa chỉ 0x1000:\n- p.x (4 bytes): địa chỉ 0x1000 .. 0x1003 -> p1 = 0x1000\n- p.y (4 bytes): địa chỉ 0x1004 .. 0x1007 -> p2 = 0x1004\nSo sánh con trỏ cùng đối tượng struct: 0x1000 < 0x1004 -> Đúng (1).",
+                    takeaway: "Chuẩn C cho phép so sánh quan hệ (<, >, <=, >=) hai con trỏ trỏ tới các phần tử cùng mảng HOẶC các thành phần trong cùng một struct (thành phần sau có địa chỉ lớn hơn thành phần trước)."
+                }
+            },
+            {
+                id: 24,
+                tag: "Con trỏ & Mảng",
+                question: "Kết quả của chương trình sau là gì?",
+                code: `#include <stdio.h>\nint main(){\n    int ary[][2][3] = {{{3,2,1},{6,5,4}}, {{9,8,1},{12,11,10}}};\n    printf("%d %d", ary[0][0][0], ary[1][1][1]);\n    return 0;\n}`,
+                options: [
+                    "3 11",
+                    "7 12",
+                    "1 12",
+                    "16"
+                ],
+                correctIndex: 0,
+                explanation: {
+                    reason: "Đáp án đúng là 3 11. Mảng 3 chiều ary[2][2][3] gồm 2 khối lớn (chỉ số 0 và 1), mỗi khối gồm 2 hàng (chỉ số 0 và 1), mỗi hàng gồm 3 phần tử (chỉ số 0, 1, 2). Phần tử ary[0][0][0] là số đầu tiên (3), còn ary[1][1][1] là phần tử giữa của hàng thứ 2 thuộc khối thứ 2 (11).",
+                    trace: "Bóc tách chỉ số mảng 3 chiều:\n- Khối 0: ary[0]\n  + Hàng 0: ary[0][0] = { 3,  2,  1 } -> ary[0][0][0] = 3\n  + Hàng 1: ary[0][1] = { 6,  5,  4 }\n- Khối 1: ary[1]\n  + Hàng 0: ary[1][0] = { 9,  8,  1 }\n  + Hàng 1: ary[1][1] = { 12, 11, 10 } -> ary[1][1][1] = 11\n- Kết quả in ra: 3 11",
+                    takeaway: "Chỉ số mảng trong C luôn bắt đầu từ 0. Hãy tách từng cặp ngoặc nhọn { } từ ngoài vào trong để xác định đúng tọa độ."
+                }
+            },
+            {
+                id: 25,
+                tag: "Chuỗi & Hàm thư viện",
+                question: "Cho các khai báo sau. Câu lệnh nào dưới đây là KHÔNG hợp lệ (gây lỗi biên dịch)?",
+                code: `char *str1 = "hello";\nchar str2[] = "sinh";\nchar str3[5] = "vien";`,
+                options: [
+                    "str2 = str1;",
+                    "str2[1] = str1[1];",
+                    "Không câu lệnh nào là hợp lệ",
+                    "strcpy(str3, str2);"
+                ],
+                correctIndex: 0,
+                explanation: {
+                    reason: "Đáp án đúng là str2 = str1;. Vì str2 được khai báo là một mảng ký tự (char str2[5]), tên mảng trong C là một hằng địa chỉ (non-modifiable lvalue), không thể nằm bên trái toán tử gán '=' để trỏ sang vùng nhớ khác.",
+                    trace: "Kiểm tra từng câu lệnh:\n- a. str2 = str1; -> LỖI: assignment to expression with array type (không thể gán lại tên mảng).\n- b. str2[1] = str1[1]; -> Hợp lệ: str2 nằm trên Stack nên sửa được phần tử ('i' thành 'e').\n- d. strcpy(str3, str2); -> Hợp lệ: str3 có 5 byte, chuỗi \"sinh\" cần 5 byte (4 ký tự + '\\0'), vừa đủ.",
+                    takeaway: "Tên mảng là hằng con trỏ — KHÔNG BAO GIỜ được phép viết ten_mang = ... (muốn sao chép chuỗi vào mảng phải dùng strcpy)."
+                }
+            },
+            {
+                id: 26,
+                tag: "Con trỏ & Mảng",
+                question: "Kết quả của chương trình sau là gì?",
+                code: `#include <stdio.h>\nint main(){\n    int ary[2][2][3] = {{{3,2,1},{6,5,4}}, {{9,8,7},{12,11,10}}};\n    int *p;\n    p = &ary;\n    printf("%d %d", *p, *(p+11));\n    return 0;\n}`,
+                options: [
+                    "1 11",
+                    "Lỗi biên dịch",
+                    "3 14",
+                    "3 10"
+                ],
+                correctIndex: 3,
+                explanation: {
+                    reason: "Đáp án đúng là 3 10 (Lưu ý: Trong trình biên dịch C chuẩn ISO C99/C11, phép gán p = &ary đưa ra cảnh báo incompatible pointer type nhưng vẫn biên dịch và chạy được; nếu biên dịch nghiêm ngặt như C++ mới báo lỗi). Mảng 3 chiều được lưu liên tiếp 12 số nguyên trong bộ nhớ từ p+0 đến p+11. Phần tử đầu *p là 3, phần tử cuối *(p+11) là 10.",
+                    trace: "Trải phẳng 12 phần tử của ary trong bộ nhớ liên tiếp:\nOffset:  +0  +1  +2  +3  +4  +5  +6  +7  +8  +9  +10  +11\nGiá trị:  3,  2,  1,  6,  5,  4,  9,  8,  7, 12,  11,  10\n- *p = *(p + 0) = 3\n- *(p + 11) = 10\n- In ra: 3 10",
+                    takeaway: "Mọi mảng nhiều chiều trong C đều được lưu trữ phẳng liên tiếp theo thứ tự hàng (Row-major order) trong bộ nhớ."
+                }
+            },
+            {
+                id: 27,
+                tag: "Kiểu dữ liệu & Toán tử",
+                question: "Cho khai báo biến như dưới đây. Chỉ ra biểu thức KHÔNG hợp lệ trong trường hợp sau?",
+                code: `double x = 10;\nint y = 3;`,
+                options: [
+                    "x / y",
+                    "x + y",
+                    "x * y",
+                    "x % y"
+                ],
+                correctIndex: 3,
+                explanation: {
+                    reason: "Đáp án đúng là x % y. Toán tử chia lấy dư (%) trong ngôn ngữ C chỉ áp dụng cho các toán hạng kiểu số nguyên (integral types). Ở đây x có kiểu số thực double nên phép toán x % y gây lỗi biên dịch ngay lập tức.",
+                    trace: "Kiểm tra kiểu toán hạng:\n- x / y: double / int -> nâng cấp y lên double -> hợp lệ (3.333...)\n- x + y: double + int -> hợp lệ (13.0)\n- x * y: double * int -> hợp lệ (30.0)\n- x % y: double % int -> LỖI BIÊN DỊCH: invalid operands to binary % (have 'double' and 'int').",
+                    takeaway: "Toán tử chia lấy dư (%) chỉ dùng cho số nguyên. Muốn lấy dư cho số thực phải dùng hàm fmod(x, y) trong <math.h>."
+                }
+            },
+            {
+                id: 28,
+                tag: "Con trỏ & Mảng",
+                question: "Kích thước của chiều đầu tiên (bị thiếu) của mảng a là bao nhiêu sau khai báo sau?",
+                code: `int a[][3] = {1, 3, 5, 7, 9};`,
+                options: [
+                    "1",
+                    "2",
+                    "3",
+                    "5"
+                ],
+                correctIndex: 1,
+                explanation: {
+                    reason: "Đáp án đúng là 2. Khi khai báo mảng 2 chiều và khởi tạo giá trị ngay, có thể bỏ trống kích thước chiều thứ nhất (số hàng). Trình biên dịch sẽ chia tổng số phần tử khởi tạo (5 phần tử) cho số cột (3) và làm tròn lên: ceil(5 / 3) = 2 hàng.",
+                    trace: "Phân bổ 5 giá trị khởi tạo vào các hàng (mỗi hàng 3 cột):\n- Hàng 0 (a[0]): { 1, 3, 5 }\n- Hàng 1 (a[1]): { 7, 9, 0 } (phần tử thiếu tự động điền 0)\n-> Tổng cộng có 2 hàng -> Kích thước chiều đầu tiên là 2.",
+                    takeaway: "Công thức tính số hàng bị khuyết của mảng 2 chiều: Số hàng = ceil(Tổng phần tử khởi tạo / Số cột). Các phần tử thiếu ở hàng cuối tự điền 0."
+                }
+            },
+            {
+                id: 29,
+                tag: "Kiểu dữ liệu & Toán tử",
+                question: "Cho đoạn chương trình sau. Giá trị cuối cùng của x là gì (hoặc trạng thái biên dịch)?",
+                code: `int main() {\n    int x;\n    int y = 10;\n    y < 20 ? ++x : x = 100;\n    return 0;\n}`,
+                options: [
+                    "Không xác định",
+                    "Lỗi biên dịch (lvalue required as left operand of assignment)",
+                    "1",
+                    "100"
+                ],
+                correctIndex: 1,
+                explanation: {
+                    reason: "Đáp án đúng là Lỗi biên dịch. Trong C, toán tử điều kiện ba ngôi (?:) có độ ưu tiên CAO HƠN toán tử gán (=). Do đó trình biên dịch nhóm biểu thức thành (y < 20 ? ++x : x) = 100;. Kết quả của toán tử ?: trong C là một giá trị (rvalue) chứ không phải biến (lvalue), nên không thể đặt bên trái dấu '='.",
+                    trace: "Phân tích độ ưu tiên toán tử (Operator Precedence):\n1. Biểu thức gốc: y < 20 ? ++x : x = 100;\n2. Do ?: ưu tiên cao hơn =, trình biên dịch hiểu là:\n   (y < 20 ? ++x : x) = 100;\n3. Lỗi biên dịch: lvalue required as left operand of assignment.\n(Muốn chạy được phải viết: y < 20 ? ++x : (x = 100);)",
+                    takeaway: "Trong C (khác với C++), biểu thức điều kiện (a ? b : c) không trả về lvalue nên không thể gán giá trị trực tiếp cho nó nếu không bọc ngoặc đơn nhánh sau."
+                }
+            },
+            {
+                id: 30,
+                tag: "Struct & File I/O",
+                question: "Chọn lệnh đúng để mở tệp văn bản \"inp.txt\" phục vụ việc đọc dữ liệu?",
+                code: "",
+                options: [
+                    "FILE *inp = fopen(\"inp.txt\", \"read\");",
+                    "FILE inp = fopen(\"inp.txt\", \"r\");",
+                    "FILE *inp = fopen(\"inp.txt\", \"r\");",
+                    "FILE inp = fopen(\"inp.txt\", \"w\");"
+                ],
+                correctIndex: 2,
+                explanation: {
+                    reason: "Đáp án đúng là FILE *inp = fopen(\"inp.txt\", \"r\");. Hàm fopen() trả về một con trỏ kiểu FILE* trỏ tới cấu trúc quản lý luồng tệp, và chế độ mở tệp văn bản để đọc là chuỗi \"r\" (read).",
+                    trace: "Kiểm tra các thành phần hàm fopen:\n- Kiểu trả về: FILE* (con trỏ tệp) -> loại B và D vì thiếu dấu *.\n- Chế độ (mode): \"r\" = đọc, \"w\" = ghi mới, \"a\" = ghi nối tiếp -> loại A vì \"read\" không hợp lệ.",
+                    takeaway: "Cú pháp chuẩn mở file đọc: FILE *fp = fopen(\"ten_file\", \"r\"); (nhớ dấu * ở FILE* và chế độ \"r\" viết tắt)."
+                }
+            },
+            {
+                id: 31,
+                tag: "Con trỏ & Mảng",
+                question: "Cho biết kết quả đầu ra trên màn hình là 3, hỏi giá trị của X bằng bao nhiêu?",
+                code: `int a[] = {1, 3, 5, 7, 9, 10};\nint *p = a + X;\nprintf("%d", (int)(p - &(a[2])));`,
+                options: [
+                    "5",
+                    "4",
+                    "0",
+                    "3"
+                ],
+                correctIndex: 0,
+                explanation: {
+                    reason: "Đáp án đúng là 5. Phép trừ hai con trỏ cùng kiểu trỏ vào cùng một mảng (p - &a[2]) trả về khoảng cách tính theo SỐ PHẦN TỬ giữa hai vị trí đó. Ta có p = &a[X] và &a[2] = a + 2. Để (a + X) - (a + 2) = 3 thì X - 2 = 3 => X = 5.",
+                    trace: "Tính toán số học con trỏ (Pointer Arithmetic):\n1. p = a + X (trỏ tới phần tử a[X]).\n2. &(a[2]) = a + 2 (trỏ tới phần tử a[2]).\n3. p - &(a[2]) = (a + X) - (a + 2) = X - 2.\n4. Đề cho đầu ra bằng 3 => X - 2 = 3 => X = 5.\n(Khi X = 5, p trỏ tới a[5] = 10, hoàn toàn hợp lệ trong mảng 6 phần tử).",
+                    takeaway: "Hiệu của hai con trỏ p1 - p2 trong cùng một mảng chính là hiệu chỉ số phần tử của chúng (không phải hiệu số byte)."
+                }
+            },
+            {
+                id: 32,
+                tag: "Kiểu dữ liệu & Toán tử",
+                question: "Kết quả của chương trình sau là gì?",
+                code: `#include <stdio.h>\nint main(){\n    int a = 100;\n    printf("*%06d*", a);\n    return 0;\n}`,
+                options: [
+                    "*6100*",
+                    "*100*",
+                    "*006100*",
+                    "*000100*"
+                ],
+                correctIndex: 3,
+                explanation: {
+                    reason: "Đáp án đúng là *000100*. Trong đặc tả %06d: chữ số 6 quy định độ rộng tối thiểu của số nguyên là 6 ký tự, và cờ '0' (zero-padding) yêu cầu lấp đầy các khoảng trống bên trái bằng chữ số 0 thay vì dấu cách.",
+                    trace: "Định dạng chuỗi xuất:\n- Giá trị a = 100 (gồm 3 chữ số: '1', '0', '0').\n- Độ rộng yêu cầu = 6 -> Thiếu 6 - 3 = 3 ký tự bên trái.\n- Cờ '0' chèn ba số 0 vào bên trái -> \"000100\".\n- Ghép với hai dấu * hai đầu -> *000100*.",
+                    takeaway: "%0Nd dùng để in số nguyên với độ rộng tối thiểu N và tự động điền số 0 vào các vị trí trống bên trái."
+                }
+            },
+            {
+                id: 33,
+                tag: "Kiểu dữ liệu & Toán tử",
+                question: "Kết quả của biểu thức (++x) + (y++) + (++z) trong trường hợp sau là gì?",
+                code: `int x = 9, y = 10, z = 9;`,
+                options: [
+                    "28",
+                    "Không xác định",
+                    "29",
+                    "30"
+                ],
+                correctIndex: 3,
+                explanation: {
+                    reason: "Đáp án đúng là 30. Vì biểu thức tác động lên 3 biến độc lập nhau (x, y, z) nên không xảy ra hành vi không xác định (Undefined Behavior). Toán tử tiền tố (++x, ++z) tăng giá trị biến trước rồi mới lấy giá trị đó tính toán; toán tử hậu tố (y++) lấy giá trị hiện tại tính toán trước rồi mới tăng y sau.",
+                    trace: "Đánh giá từng toán hạng:\n1. (++x): x tăng từ 9 lên 10 -> lấy giá trị 10.\n2. (y++): lấy giá trị hiện tại là 10 -> sau đó y tăng lên 11.\n3. (++z): z tăng từ 9 lên 10 -> lấy giá trị 10.\n4. Tổng biểu thức = 10 + 10 + 10 = 30.",
+                    takeaway: "Tiền tố (++a): Tăng trước, dùng sau. Hậu tố (a++): Dùng trước, tăng sau. Nếu biểu thức dùng trên 3 biến khác nhau thì kết quả luôn xác định."
+                }
+            },
+            {
+                id: 34,
+                tag: "Kiểu dữ liệu & Toán tử",
+                question: "Cho chuỗi dữ liệu đầu vào từ bàn phím là \"3.14 15\\n\", biến nguyên x và y sẽ được gán các giá trị nào sau lệnh scanf?",
+                code: `int x, y;\nscanf("%d.%d", &x, &y);`,
+                options: [
+                    "x = 3, y = 15",
+                    "x = 3, y = 14",
+                    "Không thực hiện được, x và y sẽ không bị thay đổi",
+                    "x = 314, y = 15"
+                ],
+                correctIndex: 1,
+                explanation: {
+                    reason: "Đáp án đúng là x = 3, y = 14. Chuỗi định dạng \"%d.%d\" yêu cầu hàm scanf đọc một số nguyên (%d) gán cho x, sau đó khớp chính xác ký tự dấu chấm '.' trong luồng nhập, và tiếp tục đọc số nguyên thứ hai (%d) gán cho y cho tới khi gặp dấu cách.",
+                    trace: "Luồng đọc từng ký tự của scanf(\"%d.%d\", &x, &y) từ \"3.14 15\\n\":\n1. Gặp %d đầu tiên: đọc '3', dừng lại khi thấy '.' -> Gán x = 3.\n2. Gặp '.' trong format: khớp với ký tự '.' tiếp theo trong input -> tiêu thụ dấu '.'.\n3. Gặp %d thứ hai: đọc '1', '4', dừng lại khi thấy dấu cách ' ' -> Gán y = 14.\n4. Chuỗi \" 15\\n\" còn lại nằm chờ trong bộ đệm bàn phím.",
+                    takeaway: "Ký tự ngăn cách trong chuỗi định dạng của scanf (như dấu chấm '.' hay dấu phẩy ',') sẽ khớp và nuốt đúng ký tự tương ứng trong dữ liệu nhập vào."
+                }
+            },
+            {
+                id: 35,
+                tag: "Vòng lặp & Rẽ nhánh",
+                question: "Kết quả của đoạn chương trình sau là gì?",
+                code: `int a = 50, b = 10;\nwhile (a != b)\n    if (a > b) a = a - b;\n    else b = b - a;\nprintf("%d", a);`,
+                options: [
+                    "10",
+                    "2",
+                    "5",
+                    "Không có đáp án đúng"
+                ],
+                correctIndex: 0,
+                explanation: {
+                    reason: "Đáp án đúng là 10. Đây chính là thuật toán Euclid (bằng phép trừ) để tìm Ước chung lớn nhất (ƯCLN) của hai số nguyên dương a và b. ƯCLN(50, 10) = 10.",
+                    trace: "Chạy từng bước vòng lặp while (a != b):\n- Ban đầu: a = 50, b = 10\n- Vòng 1: 50 != 10 (Đúng), a > b -> a = 50 - 10 = 40\n- Vòng 2: 40 != 10 (Đúng), a > b -> a = 40 - 10 = 30\n- Vòng 3: 30 != 10 (Đúng), a > b -> a = 30 - 10 = 20\n- Vòng 4: 20 != 10 (Đúng), a > b -> a = 20 - 10 = 10\n- Kiểm tra: 10 != 10 (Sai) -> Thoát vòng lặp.\n- In ra a = 10.",
+                    takeaway: "Nhận diện nhanh mẫu thuật toán: Vòng lặp trừ số lớn cho số bé đến khi hai số bằng nhau luôn trả về Ước chung lớn nhất (GCD) của hai số ban đầu."
+                }
+            },
+            {
+                id: 36,
+                tag: "Con trỏ & Mảng",
+                question: "Chọn câu lệnh đúng để nhập một số nguyên từ bàn phím vào biến x trong ngữ cảnh sau:",
+                code: `int x;\nint *p = &x;`,
+                options: [
+                    "Tất cả lệnh scanf trong các đáp án đều không phù hợp.",
+                    "scanf(\"%d\", &p);",
+                    "scanf(\"%d\", x);",
+                    "scanf(\"%d\", p);"
+                ],
+                correctIndex: 3,
+                explanation: {
+                    reason: "Đáp án đúng là scanf(\"%d\", p);. Hàm scanf(\"%d\", ...) cần tham số thứ hai là ĐỊA CHỈ vùng nhớ của biến nguyên cần lưu giá trị. Vì p đã được khởi tạo bằng &x (địa chỉ của x), nên truyền trực tiếp p chính là truyền địa chỉ của x.",
+                    trace: "Phân tích từng đáp án:\n- b. scanf(\"%d\", &p): &p là địa chỉ của biến con trỏ p (kiểu int**), ghi đè vào chính con trỏ p -> Sai nghiêm trọng!\n- c. scanf(\"%d\", x): truyền giá trị rác của x thay vì địa chỉ -> Sai (Segmentation fault).\n- d. scanf(\"%d\", p): p == &x (kiểu int*) -> Hoàn toàn chính xác!",
+                    takeaway: "Khi con trỏ p đã trỏ tới x (p = &x), thì p tương đương với &x, còn *p tương đương với x."
+                }
+            },
+            {
+                id: 37,
+                tag: "Chuỗi & Hàm thư viện",
+                question: "Kết quả của chương trình sau là gì?",
+                code: `char a[4] = {'A', 'B', 'C', 'D'};\nint i;\nfor (i = 0; i < 4; i++)\n    printf("%d", a[i] + 32);`,
+                options: [
+                    "Lỗi biên dịch",
+                    "ABCD",
+                    "abcd",
+                    "979899100"
+                ],
+                correctIndex: 3,
+                explanation: {
+                    reason: "Đáp án đúng là 979899100. Trong bảng mã ASCII, 'A' = 65, 'B' = 66, 'C' = 67, 'D' = 68. Khi cộng thêm 32 ta được các số nguyên 97, 98, 99, 100 (mã ASCII của 'a', 'b', 'c', 'd'). Tuy nhiên, hàm printf sử dụng đặc tả %d (in số nguyên) chứ không phải %c (in ký tự), và không có dấu cách ngăn cách nên in liền thành 979899100.",
+                    trace: "Theo dõi vòng lặp i từ 0 đến 3:\n- i = 0: 'A' (65) + 32 = 97 -> printf(\"%d\", 97) in \"97\"\n- i = 1: 'B' (66) + 32 = 98 -> printf(\"%d\", 98) in \"98\"\n- i = 2: 'C' (67) + 32 = 99 -> printf(\"%d\", 99) in \"99\"\n- i = 3: 'D' (68) + 32 = 100 -> printf(\"%d\", 100) in \"100\"\n- Kết quả nối liền trên màn hình: 979899100",
+                    takeaway: "Luôn kiểm tra kỹ đặc tả trong printf: %d in ra mã ASCII dạng số nguyên (65, 97...), còn %c mới in ra ký tự ('A', 'a'...)."
+                }
+            },
+            {
+                id: 38,
+                tag: "Struct & File I/O",
+                question: "Kiểu dữ liệu dùng để lưu trữ thông tin quản lý luồng tệp (stream) trong thư viện C chuẩn (<stdio.h>) là gì?",
+                code: "",
+                options: [
+                    "file",
+                    "FILE",
+                    "Stream",
+                    "STREAM"
+                ],
+                correctIndex: 1,
+                explanation: {
+                    reason: "Đáp án đúng là FILE (viết hoa toàn bộ). Trong thư viện chuẩn <stdio.h>, FILE là một kiểu cấu trúc (typedef struct) chứa các thông tin điều khiển luồng vào/ra như bộ đệm (buffer), vị trí con trỏ tệp hiện tại, cờ báo lỗi và cờ kết thúc tệp (EOF).",
+                    trace: "Khai báo chuẩn trong <stdio.h>:\nFILE *fp;\n- C phân biệt chữ hoa chữ thường (case-sensitive).\n- 'file', 'Stream', 'STREAM' không tồn tại trong thư viện chuẩn C.",
+                    takeaway: "Ngôn ngữ C phân biệt hoa/thường: kiểu luồng tệp luôn phải viết hoa là FILE (kèm dấu * khi khai báo con trỏ tệp: FILE *f)."
+                }
+            },
+            {
+                id: 39,
+                tag: "Con trỏ & Mảng",
+                question: "Cho đoạn mã nguồn như sau. Chọn đáp án phù hợp nhất dưới đây?",
+                code: `int x;\nconst int *p = &x;\n*p = 101;`,
+                options: [
+                    "Chương trình không thể biên dịch được do sai cú pháp",
+                    "Giá trị của x sẽ được cập nhật thành 101",
+                    "Giá trị của x sẽ không thay đổi.",
+                    "Không có kết quả nào được thực thi"
+                ],
+                correctIndex: 0,
+                explanation: {
+                    reason: "Đáp án đúng là: Chương trình không thể biên dịch được do sai cú pháp (Lỗi: assignment of read-only location '*p'). Khai báo const int *p định nghĩa p là con trỏ trỏ tới hằng số nguyên (pointer to const int). Điều này cấm việc thay đổi giá trị vùng nhớ thông qua biểu thức *p = 101.",
+                    trace: "Phân biệt hai loại con trỏ hằng:\n1. const int *p = &x; (hoặc int const *p)\n   -> Dữ liệu *p là hằng (chỉ đọc): *p = 101; (LỖI BIÊN DỊCH), nhưng p = &y; (Hợp lệ).\n2. int * const p = &x;\n   -> Con trỏ p là hằng: *p = 101; (Hợp lệ), nhưng p = &y; (LỖI BIÊN DỊCH).",
+                    takeaway: "Quy tắc đọc từ phải sang trái: 'const int *p' = p là con trỏ tới int hằng -> Không được sửa giá trị qua *p."
+                }
+            }
+        ];
+
+        const ALL_TAGS = [
+            { name: "Kiểu dữ liệu & Toán tử", icon: "fa-calculator", color: "text-sky-400" },
+            { name: "Vòng lặp & Rẽ nhánh", icon: "fa-code-branch", color: "text-emerald-400" },
+            { name: "Con trỏ & Mảng", icon: "fa-memory", color: "text-purple-400" },
+            { name: "Chuỗi & Hàm thư viện", icon: "fa-font", color: "text-amber-400" },
+            { name: "Struct & File I/O", icon: "fa-file-code", color: "text-rose-400" },
+            { name: "Tiền xử lý & Biên dịch", icon: "fa-gears", color: "text-teal-400" }
+        ];
+
+        /**
+         * ỨNG DỤNG CHÍNH: QUẢN LÝ TRẠNG THÁI, THỜI GIAN TỪNG CÂU & PHÂN TÍCH ĐIỂM NGHẼN
+         */
+        const app = {
+            // Persistent state in localStorage
+            storageKey: 'it3210_night_lab_v1',
+            history: {
+                wrongIds: [],
+                flaggedIds: []
+            },
+
+            // Setup configuration
+            config: {
+                sourceMode: 'all', // 'all' | 'wrong' | 'flagged'
+                selectedTags: ALL_TAGS.map(t => t.name),
+                questionCount: 'all', // 5 | 10 | 20 | 'all'
+                shuffleQuestions: true,
+                shuffleOptions: true
+            },
+
+            // Active Quiz Session State
+            session: {
+                active: false,
+                reviewOnly: false,
+                questions: [], // Array of prepared question objects
+                currentIndex: 0,
+                startTime: null,
+                totalElapsedSec: 0,
+                currentQuestionStartTime: null,
+                timerInterval: null
+            },
+
+            init() {
+                this.loadHistory();
+                this.renderSetupTags();
+                this.updateSetupStats();
+            },
+
+            loadHistory() {
+                try {
+                    const raw = localStorage.getItem(this.storageKey);
+                    if (raw) {
+                        const parsed = JSON.parse(raw);
+                        this.history.wrongIds = Array.isArray(parsed.wrongIds) ? parsed.wrongIds : [];
+                        this.history.flaggedIds = Array.isArray(parsed.flaggedIds) ? parsed.flaggedIds : [];
+                    }
+                } catch (e) {
+                    console.error("Lỗi đọc localStorage:", e);
+                }
+            },
+
+            saveHistory() {
+                try {
+                    localStorage.setItem(this.storageKey, JSON.stringify(this.history));
+                    this.updateHeaderCounters();
+                } catch (e) {
+                    console.error("Lỗi lưu localStorage:", e);
+                }
+            },
+
+            updateHeaderCounters() {
+                document.getElementById('stat-wrong-count').textContent = this.history.wrongIds.length;
+                document.getElementById('stat-flag-count').textContent = this.history.flaggedIds.length;
+                const modeWrongEl = document.getElementById('mode-wrong-num');
+                const modeFlagEl = document.getElementById('mode-flag-num');
+                if (modeWrongEl) modeWrongEl.textContent = this.history.wrongIds.length;
+                if (modeFlagEl) modeFlagEl.textContent = this.history.flaggedIds.length;
+            },
+
+            // ==================== SETUP LOGIC ====================
+            renderSetupTags() {
+                const container = document.getElementById('tags-container');
+                container.innerHTML = ALL_TAGS.map(tag => {
+                    const count = QUESTIONS_DB.filter(q => q.tag === tag.name).length;
+                    const isSelected = this.config.selectedTags.includes(tag.name);
+                    return `
+                        <button type="button" onclick="app.toggleTag('${tag.name}')"
+                            class="p-3.5 rounded-xl border text-left transition flex items-center justify-between gap-2 ${
+                                isSelected
+                                    ? 'bg-sky-500/10 border-sky-500/50 text-night-text'
+                                    : 'bg-night-bg border-night-border text-night-muted hover:bg-night-elevated'
+                            }">
+                            <div class="flex items-center gap-2.5 min-w-0">
+                                <i class="fa-solid ${tag.icon} ${tag.color} shrink-0"></i>
+                                <span class="text-sm font-medium truncate">${tag.name}</span>
+                            </div>
+                            <span class="text-xs font-mono px-2 py-0.5 rounded-md bg-night-card border border-night-border shrink-0">
+                                ${count}
+                            </span>
+                        </button>
+                    `;
+                }).join('');
+
+                const toggleBtn = document.getElementById('btn-toggle-tags');
+                toggleBtn.textContent = this.config.selectedTags.length === ALL_TAGS.length ? 'Bỏ chọn tất cả' : 'Chọn tất cả';
+            },
+
+            toggleTag(tagName) {
+                const idx = this.config.selectedTags.indexOf(tagName);
+                if (idx > -1) {
+                    this.config.selectedTags.splice(idx, 1);
+                } else {
+                    this.config.selectedTags.push(tagName);
+                }
+                this.renderSetupTags();
+                this.updateSetupStats();
+            },
+
+            toggleAllTags() {
+                if (this.config.selectedTags.length === ALL_TAGS.length) {
+                    this.config.selectedTags = [];
+                } else {
+                    this.config.selectedTags = ALL_TAGS.map(t => t.name);
+                }
+                this.renderSetupTags();
+                this.updateSetupStats();
+            },
+
+            setSourceMode(mode) {
+                this.config.sourceMode = mode;
+                document.querySelectorAll('.source-btn').forEach(btn => {
+                    const isMatch = btn.dataset.mode === mode;
+                    if (isMatch) {
+                        btn.className = "source-btn p-4 rounded-xl border text-left transition flex items-start gap-3 bg-sky-500/10 border-sky-500/50 text-night-text";
+                    } else {
+                        btn.className = "source-btn p-4 rounded-xl border border-night-border bg-night-bg hover:bg-night-elevated text-left transition flex items-start gap-3 text-night-muted";
+                    }
+                });
+                this.updateSetupStats();
+            },
+
+            setQuestionCount(count) {
+                this.config.questionCount = count;
+                document.querySelectorAll('.count-btn').forEach(btn => {
+                    const isMatch = String(btn.dataset.count) === String(count);
+                    if (isMatch) {
+                        btn.className = "count-btn px-4 py-2 rounded-xl text-sm font-medium border border-sky-500/50 bg-sky-500/15 text-sky-300 transition";
+                    } else {
+                        btn.className = "count-btn px-4 py-2 rounded-xl text-sm font-medium border border-night-border bg-night-bg hover:bg-night-elevated text-night-text transition";
+                    }
+                });
+                this.updateSetupStats();
+            },
+
+            getFilteredPool() {
+                return QUESTIONS_DB.filter(q => {
+                    const tagMatch = this.config.selectedTags.includes(q.tag);
+                    if (!tagMatch) return false;
+                    if (this.config.sourceMode === 'wrong') {
+                        return this.history.wrongIds.includes(q.id);
+                    }
+                    if (this.config.sourceMode === 'flagged') {
+                        return this.history.flaggedIds.includes(q.id);
+                    }
+                    return true;
+                });
+            },
+
+            updateSetupStats() {
+                this.updateHeaderCounters();
+                const pool = this.getFilteredPool();
+                const available = pool.length;
+                document.getElementById('available-count').textContent = available;
+
+                const actualCount = this.config.questionCount === 'all'
+                    ? available
+                    : Math.min(available, Number(this.config.questionCount));
+
+                document.getElementById('start-btn-count').textContent = actualCount;
+                const startBtn = document.getElementById('btn-start-quiz');
+                const warning = document.getElementById('setup-warning');
+
+                if (actualCount === 0) {
+                    startBtn.disabled = true;
+                    startBtn.classList.add('opacity-40', 'cursor-not-allowed');
+                    warning.classList.remove('hidden');
+                } else {
+                    startBtn.disabled = false;
+                    startBtn.classList.remove('opacity-40', 'cursor-not-allowed');
+                    warning.classList.add('hidden');
+                }
+            },
+
+            resetProgress() {
+                this.openModal(
+                    "Đặt lại lịch sử học tập?",
+                    "Thao tác này sẽ xóa danh sách các câu đã làm sai và các câu đã gắn cờ xem lại trên trình duyệt này.",
+                    () => {
+                        this.history.wrongIds = [];
+                        this.history.flaggedIds = [];
+                        this.saveHistory();
+                        this.updateSetupStats();
+                        this.closeModal();
+                    }
+                );
+            },
+
+            // ==================== QUIZ EXECUTION ====================
+            shuffleArray(arr) {
+                const copy = [...arr];
+                for (let i = copy.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [copy[i], copy[j]] = [copy[j], copy[i]];
+                }
+                return copy;
+            },
+
+            startQuiz(customPool = null) {
+                const shuffleQ = document.getElementById('opt-shuffle-q').checked;
+                const shuffleOpt = document.getElementById('opt-shuffle-opt').checked;
+
+                let pool = customPool ? [...customPool] : this.getFilteredPool();
+                if (pool.length === 0) return;
+
+                if (shuffleQ && !customPool) {
+                    pool = this.shuffleArray(pool);
+                }
+
+                if (!customPool && this.config.questionCount !== 'all') {
+                    pool = pool.slice(0, Number(this.config.questionCount));
+                }
+
+                // Prepare session items with option shuffling & per-question timer
+                const preparedQuestions = pool.map(q => {
+                    let optionObjects = q.options.map((text, idx) => ({
+                        text,
+                        isCorrect: idx === q.correctIndex
+                    }));
+                    // Không trộn đáp án nếu là dạng True/False hoặc có cụm "Tất cả các đáp án"
+                    const hasAllAbove = q.options.some(o => o.toLowerCase().includes("tất cả"));
+                    if (shuffleOpt && q.options.length > 2 && !hasAllAbove) {
+                        optionObjects = this.shuffleArray(optionObjects);
+                    }
+                    return {
+                        ...q,
+                        preparedOptions: optionObjects,
+                        selectedOptionIndex: null,
+                        isChecked: false,
+                        timeSpentMs: 0
+                    };
+                });
+
+                this.session = {
+                    active: true,
+                    reviewOnly: false,
+                    questions: preparedQuestions,
+                    currentIndex: 0,
+                    startTime: Date.now(),
+                    totalElapsedSec: 0,
+                    currentQuestionStartTime: Date.now(),
+                    timerInterval: null
+                };
+
+                this.switchView('quiz');
+                this.startTimers();
+                this.renderQuestion();
+                this.renderPalette();
+            },
+
+            startTimers() {
+                if (this.session.timerInterval) clearInterval(this.session.timerInterval);
+                this.session.currentQuestionStartTime = Date.now();
+
+                this.session.timerInterval = setInterval(() => {
+                    if (!this.session.active || this.session.reviewOnly) return;
+                    const now = Date.now();
+                    this.session.totalElapsedSec = Math.floor((now - this.session.startTime) / 1000);
+                    document.getElementById('total-timer').textContent = this.formatTime(this.session.totalElapsedSec);
+
+                    const currentQ = this.session.questions[this.session.currentIndex];
+                    const liveQMs = currentQ.timeSpentMs + (now - this.session.currentQuestionStartTime);
+                    document.getElementById('question-timer').textContent = Math.floor(liveQMs / 1000) + 's';
+                }, 250);
+            },
+
+            recordCurrentQuestionTime() {
+                if (!this.session.active || this.session.reviewOnly) return;
+                const now = Date.now();
+                if (this.session.currentQuestionStartTime) {
+                    const delta = now - this.session.currentQuestionStartTime;
+                    this.session.questions[this.session.currentIndex].timeSpentMs += delta;
+                }
+                this.session.currentQuestionStartTime = now;
+            },
+
+            formatTime(totalSeconds) {
+                const mins = Math.floor(totalSeconds / 60);
+                const secs = totalSeconds % 60;
+                return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+            },
+
+            selectOption(optIdx) {
+                const q = this.session.questions[this.session.currentIndex];
+                if (q.isChecked || this.session.reviewOnly) return;
+                q.selectedOptionIndex = optIdx;
+                this.renderQuestion();
+                this.renderPalette();
+            },
+
+            checkCurrentAnswer() {
+                const q = this.session.questions[this.session.currentIndex];
+                if (q.selectedOptionIndex === null) {
+                    this.openModal(
+                        "Chưa chọn đáp án",
+                        "Bạn hãy chọn một phương án (A, B, C hoặc D) trước khi bấm Kiểm tra nhé!",
+                        () => this.closeModal(),
+                        true
+                    );
+                    return;
+                }
+                this.recordCurrentQuestionTime();
+                q.isChecked = true;
+
+                // Update persistent wrongIds history immediately
+                const isCorrect = q.preparedOptions[q.selectedOptionIndex].isCorrect;
+                this.updateQuestionHistoryStatus(q.id, isCorrect);
+
+                this.renderQuestion();
+                this.renderPalette();
+            },
+
+            updateQuestionHistoryStatus(qId, isCorrect) {
+                if (!isCorrect) {
+                    if (!this.history.wrongIds.includes(qId)) {
+                        this.history.wrongIds.push(qId);
+                    }
+                } else {
+                    this.history.wrongIds = this.history.wrongIds.filter(id => id !== qId);
+                }
+                this.saveHistory();
+            },
+
+            toggleFlagCurrent() {
+                const q = this.session.questions[this.session.currentIndex];
+                const idx = this.history.flaggedIds.indexOf(q.id);
+                if (idx > -1) {
+                    this.history.flaggedIds.splice(idx, 1);
+                } else {
+                    this.history.flaggedIds.push(q.id);
+                }
+                this.saveHistory();
+                this.renderQuestion();
+                this.renderPalette();
+            },
+
+            goToQuestion(index) {
+                if (index < 0 || index >= this.session.questions.length) return;
+                this.recordCurrentQuestionTime();
+                this.session.currentIndex = index;
+                this.renderQuestion();
+                this.renderPalette();
+            },
+
+            prevQuestion() {
+                this.goToQuestion(this.session.currentIndex - 1);
+            },
+
+            nextQuestion() {
+                this.goToQuestion(this.session.currentIndex + 1);
+            },
+
+            renderQuestion() {
+                const idx = this.session.currentIndex;
+                const total = this.session.questions.length;
+                const q = this.session.questions[idx];
+
+                // Meta badges
+                document.getElementById('q-number-badge').textContent = `Câu ${idx + 1} / ${total}`;
+                document.getElementById('q-tag-badge').textContent = q.tag;
+                document.getElementById('q-text').textContent = q.question;
+
+                // Timer display immediate update
+                document.getElementById('question-timer').textContent = Math.floor(q.timeSpentMs / 1000) + 's';
+
+                // Flag button state
+                const isFlagged = this.history.flaggedIds.includes(q.id);
+                const flagBtn = document.getElementById('btn-flag-q');
+                if (isFlagged) {
+                    flagBtn.className = "px-3 py-1.5 rounded-xl border border-amber-400/50 bg-amber-500/15 text-xs font-semibold text-night-amber transition flex items-center gap-2";
+                    flagBtn.innerHTML = `<i class="fa-solid fa-bookmark"></i><span>Đã đánh dấu xem lại</span>`;
+                } else {
+                    flagBtn.className = "px-3 py-1.5 rounded-xl border border-night-border bg-night-bg hover:bg-night-elevated text-xs font-medium text-night-muted transition flex items-center gap-2";
+                    flagBtn.innerHTML = `<i class="fa-regular fa-bookmark"></i><span>Đánh dấu xem lại</span>`;
+                }
+
+                // Code block
+                const codeWrap = document.getElementById('q-code-wrapper');
+                if (q.code && q.code.trim() !== "") {
+                    codeWrap.classList.remove('hidden');
+                    document.getElementById('q-code').textContent = q.code;
+                } else {
+                    codeWrap.classList.add('hidden');
+                }
+
+                // Options
+                const letters = ['A', 'B', 'C', 'D'];
+                const showSolution = q.isChecked || this.session.reviewOnly;
+                const optionsContainer = document.getElementById('q-options');
+
+                optionsContainer.innerHTML = q.preparedOptions.map((opt, optIdx) => {
+                    const isSelected = q.selectedOptionIndex === optIdx;
+                    let cardStyle = "bg-night-bg border-night-border hover:bg-night-elevated text-night-text";
+                    let badgeStyle = "bg-night-card border-night-border text-night-muted";
+                    let statusIcon = "";
+
+                    if (!showSolution) {
+                        if (isSelected) {
+                            cardStyle = "bg-sky-500/15 border-sky-400 text-night-text shadow-sm";
+                            badgeStyle = "bg-sky-500 text-slate-950 border-sky-400 font-bold";
+                        }
+                    } else {
+                        if (opt.isCorrect) {
+                            cardStyle = "bg-emerald-500/15 border-emerald-500/60 text-emerald-100";
+                            badgeStyle = "bg-emerald-500 text-slate-950 border-emerald-400 font-bold";
+                            statusIcon = `<i class="fa-solid fa-circle-check text-night-emerald text-lg ml-auto"></i>`;
+                        } else if (isSelected && !opt.isCorrect) {
+                            cardStyle = "bg-rose-500/15 border-rose-500/60 text-rose-100";
+                            badgeStyle = "bg-rose-500 text-slate-950 border-rose-400 font-bold";
+                            statusIcon = `<i class="fa-solid fa-circle-xmark text-night-rose text-lg ml-auto"></i>`;
+                        } else {
+                            cardStyle = "bg-night-bg/60 border-night-border/60 text-night-muted opacity-75";
+                        }
+                    }
+
+                    return `
+                        <button type="button" onclick="app.selectOption(${optIdx})" ${showSolution ? 'disabled' : ''}
+                            class="w-full p-4 rounded-xl border text-left transition flex items-center gap-3.5 ${cardStyle}">
+                            <span class="w-8 h-8 rounded-lg border flex items-center justify-center font-mono text-sm shrink-0 ${badgeStyle}">
+                                ${letters[optIdx]}
+                            </span>
+                            <span class="text-sm sm:text-base font-mono leading-snug break-words">${this.escapeHtml(opt.text)}</span>
+                            ${statusIcon}
+                        </button>
+                    `;
+                }).join('');
+
+                // Prev / Next buttons
+                document.getElementById('btn-prev').disabled = idx === 0;
+                document.getElementById('btn-next').disabled = idx === total - 1;
+
+                // Check button visibility
+                const checkBtn = document.getElementById('btn-check-answer');
+                if (showSolution) {
+                    checkBtn.classList.add('hidden');
+                } else {
+                    checkBtn.classList.remove('hidden');
+                }
+
+                // Explanation Panel
+                const expPanel = document.getElementById('explanation-panel');
+                if (showSolution) {
+                    expPanel.classList.remove('hidden');
+                    const badge = document.getElementById('exp-result-badge');
+                    if (q.selectedOptionIndex === null) {
+                        badge.className = "px-3 py-1 rounded-full text-xs font-semibold bg-night-bg text-night-muted border border-night-border";
+                        badge.textContent = "Chưa trả lời";
+                    } else if (q.preparedOptions[q.selectedOptionIndex].isCorrect) {
+                        badge.className = "px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/20 text-night-emerald border border-emerald-500/40";
+                        badge.textContent = "Chính xác • " + (q.timeSpentMs / 1000).toFixed(1) + "s";
+                    } else {
+                        badge.className = "px-3 py-1 rounded-full text-xs font-semibold bg-rose-500/20 text-night-rose border border-rose-500/40";
+                        badge.textContent = "Chưa chính xác • " + (q.timeSpentMs / 1000).toFixed(1) + "s";
+                    }
+
+                    document.getElementById('exp-reason').textContent = q.explanation.reason;
+                    document.getElementById('exp-trace').textContent = q.explanation.trace;
+                    document.getElementById('exp-takeaway').textContent = q.explanation.takeaway;
+                } else {
+                    expPanel.classList.add('hidden');
+                }
+            },
+
+            renderPalette() {
+                const palette = document.getElementById('question-palette');
+                let answeredCount = 0;
+
+                palette.innerHTML = this.session.questions.map((q, idx) => {
+                    if (q.selectedOptionIndex !== null) answeredCount++;
+                    const isCurrent = idx === this.session.currentIndex;
+                    const isFlagged = this.history.flaggedIds.includes(q.id);
+                    const showResult = q.isChecked || this.session.reviewOnly;
+
+                    let btnClass = "bg-night-bg border-night-border text-night-muted hover:bg-night-elevated";
+                    if (showResult) {
+                        if (q.selectedOptionIndex !== null && q.preparedOptions[q.selectedOptionIndex].isCorrect) {
+                            btnClass = "bg-emerald-500/20 border-emerald-500/60 text-night-emerald font-semibold";
+                        } else if (q.selectedOptionIndex !== null) {
+                            btnClass = "bg-rose-500/20 border-rose-500/60 text-night-rose font-semibold";
+                        }
+                    } else if (q.selectedOptionIndex !== null) {
+                        btnClass = "bg-sky-500/20 border-sky-400/70 text-sky-300 font-semibold";
+                    }
+
+                    if (isCurrent) {
+                        btnClass += " ring-2 ring-sky-400 ring-offset-2 ring-offset-night-card";
+                    }
+
+                    return `
+                        <button type="button" onclick="app.goToQuestion(${idx})"
+                            class="relative h-10 rounded-xl border font-mono text-xs flex items-center justify-center transition ${btnClass}">
+                            ${idx + 1}
+                            ${isFlagged ? '<span class="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-amber-400 border border-night-card"></span>' : ''}
+                        </button>
+                    `;
+                }).join('');
+
+                document.getElementById('palette-progress').textContent = `${answeredCount}/${this.session.questions.length} đã chọn`;
+            },
+
+            // ==================== SUBMIT & ANALYTICS ====================
+            confirmSubmit() {
+                if (this.session.reviewOnly) {
+                    this.switchView('summary');
+                    return;
+                }
+                const unanswered = this.session.questions.filter(q => q.selectedOptionIndex === null).length;
+                const msg = unanswered > 0
+                    ? `Bạn còn ${unanswered} câu chưa chọn đáp án. Bạn có chắc chắn muốn nộp bài và xem phân tích kết quả không?`
+                    : "Bạn đã hoàn thành tất cả các câu hỏi. Nộp bài ngay để xem thống kê chi tiết?";
+
+                this.openModal("Nộp bài & Xem tổng kết", msg, () => {
+                    this.closeModal();
+                    this.finishQuiz();
+                });
+            },
+
+            finishQuiz() {
+                this.recordCurrentQuestionTime();
+                this.session.active = false;
+                if (this.session.timerInterval) clearInterval(this.session.timerInterval);
+
+                const totalQuestions = this.session.questions.length;
+                let correctCount = 0;
+                let totalTimeMs = 0;
+
+                // Update history for all questions & aggregate stats
+                this.session.questions.forEach(q => {
+                    // Ensure minimum 0.5s recorded if visited
+                    if (q.timeSpentMs === 0) q.timeSpentMs = 500;
+                    totalTimeMs += q.timeSpentMs;
+
+                    const isCorrect = q.selectedOptionIndex !== null && q.preparedOptions[q.selectedOptionIndex].isCorrect;
+                    if (isCorrect) {
+                        correctCount++;
+                        this.updateQuestionHistoryStatus(q.id, true);
+                    } else if (q.selectedOptionIndex !== null) {
+                        this.updateQuestionHistoryStatus(q.id, false);
+                    }
+                });
+
+                const totalSec = Math.max(1, Math.round(totalTimeMs / 1000));
+                const avgSec = (totalTimeMs / 1000 / totalQuestions).toFixed(1);
+                const accuracy = Math.round((correctCount / totalQuestions) * 100);
+                const wrongInSession = totalQuestions - correctCount;
+
+                // Populate Top KPIs
+                document.getElementById('sum-score').textContent = `${correctCount}/${totalQuestions}`;
+                document.getElementById('sum-accuracy').textContent = `Tỷ lệ chính xác: ${accuracy}%`;
+                document.getElementById('sum-total-time').textContent = this.formatTime(totalSec);
+                document.getElementById('sum-avg-time').textContent = `${avgSec}s`;
+                document.getElementById('sum-wrong-count').textContent = wrongInSession;
+
+                const retryBtn = document.getElementById('btn-retry-wrong');
+                if (wrongInSession === 0) {
+                    retryBtn.disabled = true;
+                    retryBtn.classList.add('opacity-40', 'pointer-events-none');
+                } else {
+                    retryBtn.disabled = false;
+                    retryBtn.classList.remove('opacity-40', 'pointer-events-none');
+                }
+
+                // Tag Bottleneck Analytics
+                const tagMap = {};
+                this.session.questions.forEach(q => {
+                    if (!tagMap[q.tag]) {
+                        tagMap[q.tag] = { tag: q.tag, total: 0, correct: 0, timeMs: 0 };
+                    }
+                    tagMap[q.tag].total++;
+                    tagMap[q.tag].timeMs += q.timeSpentMs;
+                    if (q.selectedOptionIndex !== null && q.preparedOptions[q.selectedOptionIndex].isCorrect) {
+                        tagMap[q.tag].correct++;
+                    }
+                });
+
+                const tagStats = Object.values(tagMap).map(item => ({
+                    ...item,
+                    avgTimeSec: item.timeMs / 1000 / item.total,
+                    accPct: Math.round((item.correct / item.total) * 100)
+                })).sort((a, b) => b.avgTimeSec - a.avgTimeSec);
+
+                if (tagStats.length > 0) {
+                    document.getElementById('sum-slowest-tag').textContent = tagStats[0].tag;
+                    document.getElementById('sum-slowest-tag-time').textContent = `TB ${tagStats[0].avgTimeSec.toFixed(1)}s / câu (${tagStats[0].accPct}% đúng)`;
+                }
+
+                const tagListEl = document.getElementById('tag-analytics-list');
+                tagListEl.innerHTML = tagStats.map(st => {
+                    const barColor = st.accPct >= 80 ? 'bg-emerald-400' : (st.accPct >= 50 ? 'bg-amber-400' : 'bg-rose-400');
+                    return `
+                        <div class="p-3.5 rounded-xl bg-night-bg border border-night-border space-y-2">
+                            <div class="flex flex-wrap items-center justify-between gap-2 text-sm">
+                                <span class="font-medium text-night-text">${st.tag}</span>
+                                <div class="flex items-center gap-3 font-mono text-xs">
+                                    <span class="text-night-amber" title="Thời gian trung bình mỗi câu">
+                                        <i class="fa-regular fa-clock mr-1"></i>${st.avgTimeSec.toFixed(1)}s/câu
+                                    </span>
+                                    <span class="text-night-text font-semibold">
+                                        ${st.correct}/${st.total} (${st.accPct}%)
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="w-full h-2 rounded-full bg-night-card overflow-hidden">
+                                <div class="h-full ${barColor} rounded-full transition-all" style="width: ${st.accPct}%"></div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+
+                // Top 5 Slowest Questions
+                const slowestQuestions = this.session.questions
+                    .map((q, originalIdx) => ({ q, originalIdx }))
+                    .sort((a, b) => b.q.timeSpentMs - a.q.timeSpentMs)
+                    .slice(0, 5);
+
+                const slowestListEl = document.getElementById('slowest-questions-list');
+                slowestListEl.innerHTML = slowestQuestions.map(({ q, originalIdx }) => {
+                    const isCorrect = q.selectedOptionIndex !== null && q.preparedOptions[q.selectedOptionIndex].isCorrect;
+                    const sec = (q.timeSpentMs / 1000).toFixed(1);
+                    return `
+                        <button type="button" onclick="app.inspectQuestionFromSummary(${originalIdx})"
+                            class="w-full p-3.5 rounded-xl bg-night-bg hover:bg-night-elevated border border-night-border text-left transition flex items-center justify-between gap-3">
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-2 mb-1">
+                                    <span class="text-xs font-mono font-bold text-night-accent">Câu ${originalIdx + 1}</span>
+                                    <span class="text-[11px] px-2 py-0.5 rounded bg-night-card text-night-muted border border-night-border truncate">${q.tag}</span>
+                                </div>
+                                <p class="text-xs text-night-text truncate">${this.escapeHtml(q.question)}</p>
+                            </div>
+                            <div class="shrink-0 text-right font-mono">
+                                <div class="text-sm font-bold text-night-amber">${sec}s</div>
+                                <div class="text-[11px] ${isCorrect ? 'text-night-emerald' : 'text-night-rose'}">
+                                    ${isCorrect ? 'Đúng' : 'Sai / Bỏ trống'}
+                                </div>
+                            </div>
+                        </button>
+                    `;
+                }).join('');
+
+                this.switchView('summary');
+            },
+
+            reviewQuizMode() {
+                this.session.reviewOnly = true;
+                this.session.currentIndex = 0;
+                this.switchView('quiz');
+                this.renderQuestion();
+                this.renderPalette();
+            },
+
+            inspectQuestionFromSummary(index) {
+                this.session.reviewOnly = true;
+                this.session.currentIndex = index;
+                this.switchView('quiz');
+                this.renderQuestion();
+                this.renderPalette();
+            },
+
+            retrySessionWrong() {
+                const wrongQuestions = this.session.questions
+                    .filter(q => q.selectedOptionIndex === null || !q.preparedOptions[q.selectedOptionIndex].isCorrect)
+                    .map(q => QUESTIONS_DB.find(dbItem => dbItem.id === q.id));
+                if (wrongQuestions.length > 0) {
+                    this.startQuiz(wrongQuestions);
+                }
+            },
+
+            // ==================== NAVIGATION & HELPERS ====================
+            switchView(viewName) {
+                document.getElementById('view-setup').classList.add('hidden');
+                document.getElementById('view-quiz').classList.add('hidden');
+                document.getElementById('view-summary').classList.add('hidden');
+
+                const quizControls = document.getElementById('header-quiz-controls');
+                const setupStats = document.getElementById('header-setup-stats');
+
+                if (viewName === 'setup') {
+                    document.getElementById('view-setup').classList.remove('hidden');
+                    quizControls.classList.add('hidden');
+                    quizControls.classList.remove('flex');
+                    setupStats.classList.remove('hidden');
+                    setupStats.classList.add('flex');
+                } else if (viewName === 'quiz') {
+                    document.getElementById('view-quiz').classList.remove('hidden');
+                    quizControls.classList.remove('hidden');
+                    quizControls.classList.add('flex');
+                    setupStats.classList.add('hidden');
+                    setupStats.classList.remove('flex');
+                } else if (viewName === 'summary') {
+                    document.getElementById('view-summary').classList.remove('hidden');
+                    quizControls.classList.add('hidden');
+                    quizControls.classList.remove('flex');
+                    setupStats.classList.remove('hidden');
+                    setupStats.classList.add('flex');
+                }
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            },
+
+            goHome() {
+                if (this.session.active && !this.session.reviewOnly) {
+                    this.openModal(
+                        "Thoát phiên làm bài?",
+                        "Tiến trình bộ đề hiện tại sẽ không được tổng kết nếu bạn quay về trang Setup ngay bây giờ.",
+                        () => {
+                            this.session.active = false;
+                            if (this.session.timerInterval) clearInterval(this.session.timerInterval);
+                            this.closeModal();
+                            this.updateSetupStats();
+                            this.switchView('setup');
+                        }
+                    );
+                } else {
+                    this.session.active = false;
+                    if (this.session.timerInterval) clearInterval(this.session.timerInterval);
+                    this.updateSetupStats();
+                    this.switchView('setup');
+                }
+            },
+
+            openModal(title, message, onConfirm, singleButton = false) {
+                document.getElementById('modal-title').textContent = title;
+                document.getElementById('modal-message').textContent = message;
+                const actions = document.getElementById('modal-actions');
+
+                if (singleButton) {
+                    actions.innerHTML = `
+                        <button type="button" id="modal-confirm-btn" class="px-5 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold text-sm transition">Đã hiểu</button>
+                    `;
+                } else {
+                    actions.innerHTML = `
+                        <button type="button" onclick="app.closeModal()" class="px-4 py-2 rounded-xl bg-night-bg hover:bg-night-elevated border border-night-border text-sm text-night-text transition">Hủy</button>
+                        <button type="button" id="modal-confirm-btn" class="px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold text-sm transition">Đồng ý</button>
+                    `;
+                }
+
+                document.getElementById('modal-confirm-btn').onclick = onConfirm;
+                document.getElementById('custom-modal').classList.remove('hidden');
+            },
+
+            closeModal() {
+                document.getElementById('custom-modal').classList.add('hidden');
+            },
+
+            escapeHtml(str) {
+                return str
+                    .replace(/&/g, "&amp;")
+                    .replace(/</g, "&lt;")
+                    .replace(/>/g, "&gt;")
+                    .replace(/"/g, "&quot;")
+                    .replace(/'/g, "&#039;");
+            }
+        };
+
+        window.addEventListener('DOMContentLoaded', () => {
+            app.init();
+        });
+    </script>
+</body>
+</html>
