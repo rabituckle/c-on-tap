@@ -83,6 +83,14 @@
         input, select, textarea { color-scheme: dark; }
         ::selection { background: #78947d; color: #171b1b; }
 
+        .clock-panel { display:flex; flex-wrap:wrap; align-items:center; gap:.75rem 1.5rem; padding:.85rem 1rem; border:1px solid #46584b; border-radius:14px; background:#171b1b; }
+        .clock-value { font-family:Consolas, "Cascadia Code", Menlo, monospace; font-variant-numeric:tabular-nums; color:#a7c9ae; font-size:1.15rem; font-weight:600; }
+        .clock-label { display:block; font-size:.75rem; color:#a6b2a7; }
+        .clock-toggle { margin-left:auto; border:1px solid #46584b; border-radius:10px; padding:.45rem .75rem; font-size:.8rem; color:#e8e8dc; background:#293431; cursor:pointer; }
+        .clock-hidden { display:none !important; }
+        .stat-row { display:block; width:100%; text-align:left; padding:.75rem; border:1px solid #3a4941; border-radius:12px; background:#171b1b; color:#e8e8dc; margin-top:.5rem; }
+        .stat-row small { color:#a6b2a7; }
+        .stat-row strong { color:#a7c9ae; }
         .fade-in { animation: fadeIn 0.22s ease-out forwards; }
         @keyframes fadeIn {
             from { opacity: 0; transform: translateY(5px); }
@@ -134,6 +142,11 @@
 
         <!-- ==================== VIEW 1: SETUP SCREEN ==================== -->
         <section id="view-setup" class="fade-in max-w-5xl mx-auto space-y-6">
+            <details id="history-stats" class="p-5 rounded-2xl bg-night-card border border-night-border">
+                <summary class="cursor-pointer font-semibold text-night-text">Thống kê tích lũy</summary>
+                <p class="text-xs text-night-muted mt-2">Dữ liệu từ các bài đã nộp trên trình duyệt này.</p>
+                <div id="history-stats-content" class="space-y-4 mt-4"></div>
+            </details>
             <!-- Top Banner -->
             <div class="p-5 sm:p-6 rounded-2xl bg-night-card border border-night-border flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
@@ -360,6 +373,14 @@
                             </button>
                         </div>
 
+                        <div class="clock-panel" aria-label="Thời gian làm bài">
+                            <div id="live-clock-values" style="display:contents">
+                                <div><span class="clock-label">Toàn bài</span><span class="clock-value" id="quiz-clock">00:00</span></div>
+                                <div><span class="clock-label">Câu hiện tại</span><span class="clock-value" id="question-clock">00:00</span></div>
+                            </div>
+                            <button type="button" id="clock-toggle" class="clock-toggle" aria-pressed="true" onclick="app.toggleClocks()">Ẩn thời gian</button>
+                        </div>
+                        <p class="text-xs text-night-muted">Đồng hồ vẫn chạy khi ẩn. Thời gian tạm dừng khi chuyển tab hoặc mở hộp thoại.</p>
                         <!-- Question Prompt & Code Block -->
                         <div class="space-y-4">
                             <h2 id="q-text" class="text-base sm:text-lg font-medium text-night-text leading-relaxed whitespace-pre-line">
@@ -503,6 +524,16 @@
                 </div>
             </div>
 
+            <div class="p-5 rounded-2xl bg-night-card border border-night-border space-y-4">
+                <h3 class="font-bold text-base text-night-text">Thời gian bài vừa làm</h3>
+                <div id="session-time-summary" class="clock-panel"></div>
+                <p class="text-xs text-night-muted">Các câu tốn nhiều thời gian nhất. Chọn câu để xem lại.</p>
+                <div id="session-slowest"></div>
+                <details>
+                    <summary class="cursor-pointer text-sm text-night-accent">Thời gian của tất cả câu</summary>
+                    <div id="session-all-times"></div>
+                </details>
+            </div>
             <!-- Action Buttons -->
             <div class="flex flex-wrap items-center gap-3">
                 <button type="button" id="btn-retry-wrong" onclick="app.retrySessionWrong()" class="px-5 py-2.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 text-night-rose border border-rose-500/40 text-sm font-semibold transition flex items-center gap-2">
@@ -1736,7 +1767,9 @@
             history: {
                 wrongIds: [],
                 flaggedIds: [],
-                solvedIds: []
+                solvedIds: [],
+                metrics: { sessions: 0, totalMs: 0, byQuestion: {} },
+                showClocks: true
             },
 
             config: {
@@ -1754,8 +1787,10 @@
                 currentIndex: 0,
             },
 
+            clock: { last: null, blocked: false, interval: null },
             init() {
                 this.loadHistory();
+                this.initClock();
                 document.getElementById('word-total-pill').textContent = `${WORD_QUESTIONS.length} câu`;
                 document.getElementById('deck-total-badge').textContent = `Tổng kho: ${ALL_QUESTIONS.length} câu`;
                 this.renderWordSubparts();
@@ -1771,10 +1806,131 @@
                         this.history.wrongIds = Array.isArray(parsed.wrongIds) ? parsed.wrongIds : [];
                         this.history.flaggedIds = Array.isArray(parsed.flaggedIds) ? parsed.flaggedIds : [];
                         this.history.solvedIds = Array.isArray(parsed.solvedIds) ? parsed.solvedIds : [];
+                        if (parsed.metrics && parsed.metrics.byQuestion && typeof parsed.metrics.byQuestion === 'object') this.history.metrics = parsed.metrics;
+                        this.history.showClocks = parsed.showClocks !== false;
                     }
                 } catch (e) {
                     console.error("Lỗi đọc localStorage:", e);
                 }
+            },
+
+            formatTime(ms) {
+                const sec = Math.floor(Math.max(0, ms || 0) / 1000);
+                const pad = n => String(n).padStart(2, '0');
+                const hours = Math.floor(sec / 3600);
+                return (hours ? pad(hours) + ':' : '') + pad(Math.floor(sec / 60) % 60) + ':' + pad(sec % 60);
+            },
+
+            initClock() {
+                this.updateClockVisibility();
+                this.renderHistoryStats();
+                this.clock.interval = window.setInterval(() => {
+                    if (this.clock.last !== null) this.updateClocks();
+                }, 250);
+                document.addEventListener('visibilitychange', () => { this.settleClock(); this.resumeClock(); });
+                window.addEventListener('pagehide', () => this.settleClock());
+                window.addEventListener('pageshow', () => this.resumeClock());
+            },
+
+            canRunClock() {
+                return this.session.active && !this.session.reviewOnly && !document.hidden && !this.clock.blocked;
+            },
+
+            settleClock() {
+                if (this.clock.last !== null) {
+                    const q = this.session.questions[this.session.currentIndex];
+                    if (q) q.timeMs += Math.max(0, performance.now() - this.clock.last);
+                    this.clock.last = null;
+                }
+            },
+
+            resumeClock() {
+                if (this.clock.last === null && this.canRunClock()) this.clock.last = performance.now();
+                this.updateClocks();
+            },
+
+            updateClocks() {
+                const qs = this.session.questions;
+                const q = qs[this.session.currentIndex];
+                if (!q) return;
+                const live = this.clock.last === null ? 0 : Math.max(0, performance.now() - this.clock.last);
+                const total = qs.reduce((sum, item) => sum + (item.timeMs || 0), 0) + live;
+                document.getElementById('quiz-clock').textContent = this.formatTime(total);
+                document.getElementById('question-clock').textContent = this.formatTime((q.timeMs || 0) + live);
+            },
+
+            updateClockVisibility() {
+                const visible = this.history.showClocks;
+                document.getElementById('live-clock-values').classList.toggle('clock-hidden', !visible);
+                const btn = document.getElementById('clock-toggle');
+                btn.textContent = visible ? 'Ẩn thời gian' : 'Hiện thời gian';
+                btn.setAttribute('aria-pressed', String(visible));
+            },
+
+            toggleClocks() {
+                this.history.showClocks = !this.history.showClocks;
+                this.updateClockVisibility();
+                this.saveHistory();
+            },
+
+            recordSessionMetrics() {
+                if (this.session.metricsRecorded) return;
+                const m = this.history.metrics;
+                m.sessions = (Number(m.sessions) || 0) + 1;
+                for (const q of this.session.questions) {
+                    const e = m.byQuestion[q.id] || { timeMs: 0, attempts: 0, wrong: 0, skipped: 0 };
+                    e.timeMs += q.timeMs || 0;
+                    m.totalMs = (Number(m.totalMs) || 0) + (q.timeMs || 0);
+                    if (this.isQuestionAnswered(q)) {
+                        e.attempts++;
+                        if (!this.isQuestionCorrect(q)) e.wrong++;
+                    } else e.skipped++;
+                    m.byQuestion[q.id] = e;
+                }
+                this.session.metricsRecorded = true;
+                this.saveHistory();
+            },
+
+            renderHistoryStats() {
+                const m = this.history.metrics;
+                const entries = ALL_QUESTIONS.filter(q => m.byQuestion[q.id]);
+                const target = document.getElementById('history-stats-content');
+                if (!entries.length) {
+                    target.innerHTML = '<p class="text-sm text-night-muted">Chưa có bài đã nộp để thống kê.</p>';
+                    return;
+                }
+                const tags = ALL_TAGS.map(tag => {
+                    const totals = entries.filter(q => q.tag === tag.name).reduce((a,q) => {
+                        const v = m.byQuestion[q.id];
+                        a.timeMs += v.timeMs || 0; a.attempts += v.attempts || 0;
+                        a.wrong += v.wrong || 0; a.skipped += v.skipped || 0;
+                        return a;
+                    }, { timeMs:0, attempts:0, wrong:0, skipped:0 });
+                    return { name:tag.name, ...totals };
+                }).filter(t => t.attempts || t.skipped).sort((a,b) => b.wrong - a.wrong);
+                const slow = [...entries].sort((a,b) => m.byQuestion[b.id].timeMs - m.byQuestion[a.id].timeMs).slice(0,10);
+                target.innerHTML = `<p class="text-sm">Đã nộp ${Number(m.sessions) || 0} bài · Tổng thời gian ${this.formatTime(m.totalMs)}</p>
+                    <h4 class="font-semibold">Lỗi theo chuyên đề</h4>
+                    ${tags.map(t => `<div class="stat-row">${this.escapeHtml(t.name)}<br><small><strong>${t.wrong}</strong> sai / ${t.attempts} lượt trả lời · ${t.skipped} bỏ trống · ${this.formatTime(t.timeMs)}</small></div>`).join('')}
+                    <h4 class="font-semibold">Câu tốn thời gian nhất (cộng dồn)</h4>
+                    ${slow.map(q => `<div class="stat-row"><strong>${this.escapeHtml(q.id)} · ${this.formatTime(m.byQuestion[q.id].timeMs)}</strong><br><small>${this.escapeHtml(q.question)}</small></div>`).join('')}`;
+            },
+
+            renderSessionTimes() {
+                const qs = this.session.questions;
+                const total = qs.reduce((sum,q) => sum + (q.timeMs || 0), 0);
+                document.getElementById('session-time-summary').innerHTML = `
+                    <div><span class="clock-label">Toàn bài</span><span class="clock-value">${this.formatTime(total)}</span></div>
+                    <div><span class="clock-label">Trung bình / câu</span><span class="clock-value">${this.formatTime(qs.length ? total / qs.length : 0)}</span></div>`;
+                document.getElementById('session-all-times').innerHTML = qs.map((q,index) =>
+                    `<button type="button" class="stat-row" onclick="app.inspectQuestionFromSummary(${index})">
+                        <strong>Câu ${index + 1} · ${this.formatTime(q.timeMs)}</strong> · <small>${this.isQuestionAnswered(q) ? (this.isQuestionCorrect(q) ? 'Đúng' : 'Sai') : 'Bỏ trống'}</small>
+                    </button>`).join('');
+                document.getElementById('session-slowest').innerHTML = qs.map((q,index) => ({q,index}))
+                    .filter(item => item.q.timeMs > 0).sort((a,b) => b.q.timeMs - a.q.timeMs).slice(0,10)
+                    .map(({q,index}) => `<button type="button" class="stat-row" onclick="app.inspectQuestionFromSummary(${index})">
+                        <strong>Câu ${index + 1} · ${this.formatTime(q.timeMs)}</strong> · <small>${this.isQuestionAnswered(q) ? (this.isQuestionCorrect(q) ? 'Đúng' : 'Sai') : 'Bỏ trống'}</small><br>
+                        <small>${this.escapeHtml(q.question)}</small></button>`).join('') || '<p class="text-sm text-night-muted">Chưa ghi nhận thời gian.</p>';
             },
 
             saveHistory() {
@@ -2055,15 +2211,20 @@
                     };
                 });
 
+                this.settleClock();
+                this.session.questions.forEach(q => { q.timeMs = 0; });
+                this.session.metricsRecorded = false;
                 this.session.active = true;
                 this.session.reviewOnly = false;
                 this.session.currentIndex = 0;
+                this.resumeClock();
                 this.switchView('view-quiz');
                 this.renderPalette();
                 this.renderCurrentQuestion();
             },
 
             switchView(viewId) {
+                if (viewId === 'view-setup') this.renderHistoryStats();
                 ['view-setup', 'view-quiz', 'view-summary'].forEach(id => {
                     document.getElementById(id).classList.add('hidden');
                 });
@@ -2220,6 +2381,7 @@
                     expPanel.classList.add('hidden');
                 }
 
+                this.updateClocks();
                 this.renderPalette();
             },
 
@@ -2282,7 +2444,9 @@
 
             jumpToQuestion(index) {
                 if (index < 0 || index >= this.session.questions.length) return;
+                this.settleClock();
                 this.session.currentIndex = index;
+                this.resumeClock();
                 this.renderCurrentQuestion();
             },
 
@@ -2345,6 +2509,7 @@
             },
 
             submitQuiz() {
+                this.settleClock();
                 this.session.active = false;
 
                 this.session.questions.forEach(q => {
@@ -2352,12 +2517,14 @@
                     this.syncQuestionResultToHistory(q);
                 });
 
+                this.recordSessionMetrics();
                 this.showSummary();
             },
 
             showSummary() {
                 this.switchView('view-summary');
                 const qs = this.session.questions;
+                this.renderSessionTimes();
                 const total = qs.length;
                 const correctCount = qs.filter(q => this.isQuestionAnswered(q) && this.isQuestionCorrect(q)).length;
                 const wrongCount = total - correctCount;
@@ -2412,10 +2579,13 @@
                     if (!tagMap[q.tag]) tagMap[q.tag] = { tag: q.tag, count: 0, correct: 0 };
                     tagMap[q.tag].count++;
                     if (this.isQuestionAnswered(q) && this.isQuestionCorrect(q)) tagMap[q.tag].correct++;
+                    tagMap[q.tag].timeMs = (tagMap[q.tag].timeMs || 0) + (q.timeMs || 0);
+                    tagMap[q.tag].wrong = (tagMap[q.tag].wrong || 0) + (this.isQuestionAnswered(q) && !this.isQuestionCorrect(q) ? 1 : 0);
+                    tagMap[q.tag].skipped = (tagMap[q.tag].skipped || 0) + (!this.isQuestionAnswered(q) ? 1 : 0);
                 });
                 const tagStats = Object.values(tagMap).map(item => ({
                     ...item, acc: Math.round((item.correct / item.count) * 100)
-                })).sort((a, b) => a.acc - b.acc);
+                })).sort((a, b) => b.wrong - a.wrong || a.acc - b.acc);
 
                 document.getElementById('tag-analytics-list').innerHTML = tagStats.map(t => {
                     const barColor = t.acc < 60 ? 'bg-rose-400' : (t.acc < 80 ? 'bg-amber-300' : 'bg-emerald-400');
@@ -2425,6 +2595,7 @@
                                 <span class="font-medium text-night-text">${this.escapeHtml(t.tag)} <span class="text-night-muted">(${t.correct}/${t.count} đúng)</span></span>
                                 <span class="${t.acc < 60 ? 'text-night-rose' : 'text-night-emerald'} font-semibold">${t.acc}%</span>
                             </div>
+                            <p class="text-xs text-night-muted">${t.wrong} sai · ${t.skipped} bỏ trống · ${this.formatTime(t.timeMs)} tổng thời gian</p>
                             <div class="w-full h-2 rounded-full bg-night-card overflow-hidden">
                                 <div class="h-full rounded-full ${barColor}" style="width: ${t.acc}%"></div>
                             </div>
@@ -2482,6 +2653,7 @@
                             { text: "Ở lại làm tiếp", primary: false, action: () => this.closeModal() },
                             { text: "Về màn hình Setup", primary: true, action: () => {
                                 this.closeModal();
+                                this.settleClock();
                                 this.session.active = false;
                                 this.renderSetupTags();
                                 this.updateSetupStats();
@@ -2499,12 +2671,13 @@
             resetProgress() {
                 this.showModal(
                     "Đặt lại toàn bộ lịch sử?",
-                    "Thao tác này sẽ xóa toàn bộ danh sách câu làm sai, câu đã đánh dấu xem lại (Tick) và trạng thái câu đã làm.",
+                    "Thao tác này sẽ xóa lịch sử câu sai, câu đánh dấu, trạng thái đã làm và toàn bộ thống kê thời gian.",
                     [
                         { text: "Hủy", primary: false, action: () => this.closeModal() },
                         { text: "Xóa dữ liệu", primary: true, action: () => {
-                            this.history = { wrongIds: [], flaggedIds: [], solvedIds: [] };
+                            this.history = { wrongIds: [], flaggedIds: [], solvedIds: [], metrics: { sessions:0, totalMs:0, byQuestion:{} }, showClocks:this.history.showClocks };
                             this.saveHistory();
+                            this.renderHistoryStats();
                             this.renderSetupTags();
                             this.updateSetupStats();
                             this.closeModal();
@@ -2522,6 +2695,8 @@
             },
 
             showModal(title, htmlMessage, buttons) {
+                this.settleClock();
+                this.clock.blocked = true;
                 document.getElementById('modal-title').textContent = title;
                 document.getElementById('modal-message').innerHTML = htmlMessage;
                 const actions = document.getElementById('modal-actions');
@@ -2539,6 +2714,8 @@
 
             closeModal() {
                 document.getElementById('custom-modal').classList.add('hidden');
+                this.clock.blocked = false;
+                this.resumeClock();
             }
         };
 
